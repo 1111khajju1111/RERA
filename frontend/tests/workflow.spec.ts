@@ -24,15 +24,18 @@ test("India-wide workflow: no-rules state stays honest, evaluation runs on real 
   await expect(page.getByText("Chennai, Tamil Nadu", { exact: false })).toBeVisible();
 
   // Step 2-5: load the sample drawing and run the check; no Maharashtra rule may leak in
-  await page.getByRole("button", { name: "Load Violation Sample" }).click();
-  await page.getByRole("button", { name: "Compliance Audit" }).first().click();
-  await page.getByRole("button", { name: /Run Compliance Audit/ }).click();
+  await page.goto("/drawings");
+  await page.getByTestId("drawing-file-input").setInputFiles(require("path").resolve(__dirname, "../../sample-data/sample_noncompliant_residence.dxf"));
+  await expect(page.getByText("sample_noncompliant_residence.dxf").first()).toBeVisible({ timeout: 30_000 });
+  await page.goto("/compliance");
+  await page.getByRole("button", { name: /Run Compliance Audit/ }).first().click();
   await expect(page.getByText("RERA-SEC4-AREA-01").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("UDCPR-CORR-01")).toHaveCount(0);
   await expect(page.locator('[data-status="NOT DETECTED"]').first()).toBeVisible();
 
   // Coverage table lists all 36 States and UTs
   await page.goto("/regulations");
+  await page.getByTestId("tab-coverage").click();
   await expect(page.getByTestId("coverage-table").locator("tbody tr")).toHaveCount(36);
 
   // Evaluation: live CAD benchmark produces computed metrics and a confusion matrix

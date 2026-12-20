@@ -5,7 +5,7 @@ import { ShieldCheck, BookOpenCheck, AlertCircle } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/stores/useAppStore";
 import type { ProjectSettings } from "@/types";
-import { AnimatedSwitch, Badge, Card } from "@/components/ui/primitives";
+import { AnimatedSwitch, Badge, Callout, Card, cn } from "@/components/ui/primitives";
 
 export function EngineControlsPanel({
   projectId,
@@ -112,14 +112,55 @@ export function EngineControlsPanel({
           ? "Regulatory Search & AI Only (Rules Off)"
           : "Standby Mode (Both Engines Off)";
 
+  const rows = [
+    {
+      key: "rule",
+      checked: settings.rule_engine_enabled,
+      onChange: handleToggleRuleEngine,
+      disabled: busyRule,
+      label: "Building Compliance Rule Engine",
+      description: settings.rule_engine_enabled
+        ? "Checks each measurement against the rules. Results: pass, fail, not detected, needs review or not applicable."
+        : "Compliance Rule Engine is disabled. Existing findings preserved.",
+      testId: "toggle-rule-engine",
+    },
+    {
+      key: "rag",
+      checked: settings.rag_enabled,
+      onChange: handleToggleRag,
+      disabled: busyRag,
+      label: "RAG (Regulatory Retrieval)",
+      description: settings.rag_enabled
+        ? "Finds the regulation text behind each result and lets the assistant cite it."
+        : "Regulatory retrieval disabled. No vector passages injected into AI.",
+      testId: "toggle-rag",
+    },
+    {
+      key: "unverified",
+      checked: settings.include_unverified_rules ?? true,
+      onChange: handleToggleUnverified,
+      disabled: busyUnverified,
+      label: "Include unverified rules",
+      description: (settings.include_unverified_rules ?? true)
+        ? "Rules not yet checked against official documents are used, and every result says so."
+        : "Only rules verified against official documents are used.",
+      testId: "toggle-unverified",
+    },
+  ];
+
   return (
-    <Card className={compact ? "p-4" : "p-5"}>
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)]" />
-          <h3 className="text-sm font-semibold text-[var(--text-primary)]">
-            Engine Execution Controls
-          </h3>
+    <Card padding="none" className="overflow-hidden">
+      <div className={cn("flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)]", compact ? "px-5 py-4" : "px-6 py-5")}>
+        <div className="flex items-center gap-3">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent-primary)]">
+            <ShieldCheck className="h-4 w-4" />
+          </span>
+          <div>
+            <h3 className="text-[15px] font-semibold text-[var(--text-primary)]">
+              Engine Execution Controls
+            </h3>
+            <p className="text-[13px] text-[var(--text-secondary)]">Choose which engines run when this project is audited.</p>
+          </div>
         </div>
         <Badge
           variant={
@@ -134,70 +175,36 @@ export function EngineControlsPanel({
         </Badge>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="surface-panel p-3.5">
-          <AnimatedSwitch
-            checked={settings.rule_engine_enabled}
-            onChange={handleToggleRuleEngine}
-            disabled={busyRule}
-            label="Building Compliance Rule Engine"
-            description={
-              settings.rule_engine_enabled
-                ? "Checks each measurement against the rules. Results: pass, fail, not detected, needs review or not applicable."
-                : "Compliance Rule Engine is disabled. Existing findings preserved."
-            }
-            testId="toggle-rule-engine"
-          />
-        </div>
-
-        <div className="surface-panel p-3.5">
-          <AnimatedSwitch
-            checked={settings.rag_enabled}
-            onChange={handleToggleRag}
-            disabled={busyRag}
-            label="RAG (Regulatory Retrieval)"
-            description={
-              settings.rag_enabled
-                ? "Finds the regulation text behind each result and lets the assistant cite it."
-                : "Regulatory retrieval disabled. No vector passages injected into AI."
-            }
-            testId="toggle-rag"
-          />
-        </div>
-
-        <div className="surface-panel p-3.5">
-          <AnimatedSwitch
-            checked={settings.include_unverified_rules ?? true}
-            onChange={handleToggleUnverified}
-            disabled={busyUnverified}
-            label="Include unverified rules"
-            description={
-              (settings.include_unverified_rules ?? true)
-                ? "Rules not yet checked against official documents are used, and every result says so."
-                : "Only rules verified against official documents are used."
-            }
-            testId="toggle-unverified"
-          />
-        </div>
+      <div className="grid divide-y divide-[var(--border-subtle)] @2xl:grid-cols-3 md:divide-x md:divide-y-0">
+        {rows.map((r) => (
+          <div key={r.key} className={compact ? "px-5 py-4" : "px-6 py-5"}>
+            <AnimatedSwitch
+              checked={r.checked}
+              onChange={r.onChange}
+              disabled={r.disabled}
+              label={r.label}
+              description={r.description}
+              testId={r.testId}
+            />
+          </div>
+        ))}
       </div>
 
-      {!settings.rule_engine_enabled && (
-        <div className="mt-3 flex items-center gap-2 status-review rounded-[4px] px-3 py-2 text-xs">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          <span>
-            <strong>Compliance Rule Engine is disabled.</strong> New rule checks
-            will not run until re-enabled; previously stored findings remain
-            intact.
-          </span>
-        </div>
-      )}
-      {!settings.rag_enabled && (
-        <div className="mt-2 flex items-center gap-2 rounded-[4px] border border-dotted border-[var(--border-strong)] px-3 py-2 text-xs text-[var(--text-secondary)]">
-          <BookOpenCheck className="h-4 w-4 shrink-0" />
-          <span>
-            Regulatory retrieval (RAG) is disabled. Deterministic rules still
-            evaluate independently when enabled.
-          </span>
+      {(!settings.rule_engine_enabled || !settings.rag_enabled) && (
+        <div className={cn("space-y-2 border-t border-[var(--border-subtle)]", compact ? "px-5 py-4" : "px-6 py-4")}>
+          {!settings.rule_engine_enabled && (
+            <Callout tone="warning" icon={<AlertCircle />}>
+              <strong className="text-[var(--status-review)]">Compliance Rule Engine is disabled.</strong> New rule checks
+              will not run until re-enabled; previously stored findings remain
+              intact.
+            </Callout>
+          )}
+          {!settings.rag_enabled && (
+            <Callout tone="neutral" icon={<BookOpenCheck />}>
+              Regulatory retrieval (RAG) is disabled. Deterministic rules still
+              evaluate independently when enabled.
+            </Callout>
+          )}
         </div>
       )}
     </Card>

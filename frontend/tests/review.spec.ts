@@ -1,4 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
+import path from "path";
+
+const SAMPLE_DXF = path.resolve(__dirname, "../../sample-data/sample_noncompliant_residence.dxf");
 
 const capture = process.env.CAPTURE_SCREENSHOTS === "1";
 const shot = (n: string) => `../docs/screenshots/${n}.png`;
@@ -26,11 +29,13 @@ test("review an extracted measurement: correction is audited and rules re-run", 
   await page.getByLabel("How it will be used").selectOption("Individual residential");
   await page.getByTestId("project-create-form").getByRole("button", { name: "Create project" }).click();
   await page.waitForURL(/\/projects\/.+/);
-  await page.getByRole("button", { name: "Load Violation Sample" }).click();
-  await page.getByRole("button", { name: "Compliance Audit" }).first().click();
-  await page.getByRole("button", { name: /Run Compliance Audit/ }).click();
+  await page.goto("/drawings");
+  await page.getByTestId("drawing-file-input").setInputFiles(SAMPLE_DXF);
+  await expect(page.getByText("sample_noncompliant_residence.dxf").first()).toBeVisible({ timeout: 30_000 });
+  await page.goto("/compliance");
+  await page.getByRole("button", { name: /Run Compliance Audit/ }).first().click();
   await expect(page.getByText("AP-CORR-01").first()).toBeVisible({ timeout: 20_000 });
-  await page.getByRole("button", { name: "Upload & CAD" }).first().click();
+  await page.goto("/drawings");
 
   const panel = page.getByTestId("expert-review-panel");
   await expect(panel).toBeVisible({ timeout: 20_000 });
@@ -54,6 +59,7 @@ test("coverage matrix lists every State and UT layer by layer", async ({ page },
   await register(page);
   await page.goto("/regulations");
   const table = page.getByTestId("coverage-table");
+  await page.getByTestId("tab-coverage").click();
   await expect(table.locator("tbody tr")).toHaveCount(36);
   const ap = table.locator("tbody tr", { hasText: "Andhra Pradesh" });
   await expect(ap.getByRole("link", { name: "rera.ap.gov.in" })).toBeVisible();

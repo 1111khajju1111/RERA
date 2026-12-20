@@ -16,6 +16,7 @@ interface AppState {
   user: UserProfile | null;
   theme: "dark" | "light";
   sidebarExpanded: boolean;
+  guideOpen: boolean;
   activeProjectId: string | null;
   highlightedObjectId: string | null;
   highlightedRuleCategory: string | null;
@@ -26,6 +27,7 @@ interface AppState {
   toggleTheme: () => void;
   setTheme: (theme: "dark" | "light") => void;
   toggleSidebar: () => void;
+  setGuideOpen: (open: boolean) => void;
   setActiveProjectId: (id: string | null) => void;
   setHighlight: (objectId: string | null, category?: string | null) => void;
   pushToast: (toast: Omit<ToastItem, "id">) => void;
@@ -39,8 +41,9 @@ export const useAppStore = create<AppState>()(
       setHasHydrated: (state) => set({ _hasHydrated: state }),
       token: null,
       user: null,
-      theme: "dark",
-      sidebarExpanded: false,
+      theme: "light",
+      sidebarExpanded: true,
+      guideOpen: true,
       activeProjectId: null,
       highlightedObjectId: null,
       highlightedRuleCategory: null,
@@ -53,6 +56,7 @@ export const useAppStore = create<AppState>()(
       setTheme: (theme) => set({ theme }),
       toggleSidebar: () =>
         set((s) => ({ sidebarExpanded: !s.sidebarExpanded })),
+      setGuideOpen: (open) => set({ guideOpen: open }),
       setActiveProjectId: (id) => set({ activeProjectId: id }),
       setHighlight: (objectId, category = null) =>
         set({
@@ -80,6 +84,7 @@ export const useAppStore = create<AppState>()(
         user: state.user,
         theme: state.theme,
         sidebarExpanded: state.sidebarExpanded,
+        guideOpen: state.guideOpen,
         activeProjectId: state.activeProjectId,
       }),
     }

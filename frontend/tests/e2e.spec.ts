@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import path from "path";
+
+const SAMPLE_DXF = path.resolve(__dirname, "../../sample-data/sample_noncompliant_residence.dxf");
 import zlib from "zlib";
 
 function createValidPngBuffer(): Buffer {
@@ -54,22 +57,33 @@ test("complete UI/UX, navigation, avatar upload/remove, CAD/3D, toggles, and GIS
   // Theme switching
   const themeBtn = page.getByTestId("theme-toggle");
   await themeBtn.click();
-  await expect(page.locator("html")).not.toHaveClass(/dark/);
-  await themeBtn.click();
   await expect(page.locator("html")).toHaveClass(/dark/);
+  await themeBtn.click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
 
   // Desktop Sidebar expand & collapse
   if (!isMobile) {
-    await page.getByTestId("sidebar-toggle").click();
-    await expect(page.getByText("GIS Site Intelligence")).toBeVisible();
-    await page.getByTestId("sidebar-toggle").click();
+    await page.getByTestId("sidebar-toggle").click(); // collapse
+    await page.getByTestId("sidebar-toggle").click(); // expand again
+    await expect(page.getByRole("link", { name: "GIS Site Intelligence" }).first()).toBeVisible();
   }
 
-  // Launch Guided Sample Demo
-  await page.getByRole("button", { name: "Guided Sample Demo" }).click();
+  // Create a project and upload the sample DXF on the Drawings page
+  await page.getByTestId("new-project-btn").click();
+  await page.getByLabel("Project name").fill("E2E Residence");
+  await page.getByTestId("state-selector").click();
+  await page.getByPlaceholder("Search a state, UT or city").fill("Maharashtra");
+  await page.locator("li[role=option]", { hasText: "Maharashtra" }).first().click();
+  await page.getByTestId("project-create-form").getByRole("button", { name: "Create project" }).click();
   await page.waitForURL(/\/projects\/.+/, { timeout: 25_000 });
+  await page.goto("/drawings");
+  await page.getByTestId("drawing-file-input").setInputFiles(SAMPLE_DXF);
+  await expect(page.getByText("sample_noncompliant_residence.dxf").first()).toBeVisible({ timeout: 30_000 });
 
-  // Toggle Rule Engine OFF and back ON
+  // Run the audit, then toggle Rule Engine OFF and back ON (controls live on the Compliance page)
+  await page.goto("/compliance");
+  await page.getByTestId("run-compliance-btn").click();
+  await page.locator("[data-status]").first().waitFor({ timeout: 30_000 });
   await page.getByTestId("toggle-rule-engine").click();
   await expect(
     page.getByText("Compliance Rule Engine is disabled.", { exact: true })

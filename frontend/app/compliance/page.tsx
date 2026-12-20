@@ -3,22 +3,28 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Play, Eye, ShieldCheck } from "lucide-react";
+import { Play, ShieldCheck, Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { EngineControlsPanel } from "@/components/EngineControlsPanel";
 import { ProjectRequiredGate } from "@/components/ProjectRequiredGate";
 import {
-  Badge, StatusBadge,
+  Badge,
   Button,
+  Callout,
   Card,
   EmptyState,
+  Input,
   PageHeader,
+  ProportionBar,
+  SegmentedControl,
   Select,
+  STATUS_META,
 } from "@/components/ui/primitives";
+import { FindingCard } from "@/components/FindingCard";
+import { formatDateTime } from "@/lib/format";
 import { useActiveProject } from "@/hooks/useActiveProject";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/stores/useAppStore";
-import { DecisionTrace, type TraceEntry } from "@/components/DecisionTrace";
 import type { ComplianceFinding, Project, ProjectSettings } from "@/types";
 
 export default function CompliancePage() {
@@ -29,6 +35,7 @@ export default function CompliancePage() {
 
   const [severityFilter, setSeverityFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [search, setSearch] = useState("");
   const [running, setRunning] = useState(false);
   const [disabledBanner, setDisabledBanner] = useState<string | null>(null);
 
@@ -62,6 +69,8 @@ export default function CompliancePage() {
         `/api/compliance/project/${projectId}/run`,
         { method: "POST" }
       );
+      void queryClient.invalidateQueries({ queryKey: ["activity", projectId] });
+      void queryClient.invalidateQueries({ queryKey: ["project", projectId] });
       if (res.status === "DISABLED") {
         setDisabledBanner(res.message);
         pushToast({
@@ -94,7 +103,7 @@ export default function CompliancePage() {
       body: JSON.stringify({ finding_id: findingId, decision }),
     });
     await refetchRuns();
-    pushToast({ title: `Finding marked ${decision}`, variant: "info" });
+    pushToast({ title: decision === "APPROVED" ? "Finding approved" : "Finding flagged", variant: "info" });
   };
 
   const handleSettingsUpdated = (next: ProjectSettings) => {
@@ -107,27 +116,36 @@ export default function CompliancePage() {
   };
 
   const latestRun = runs?.[0];
+  const q = search.trim().toLowerCase();
   const filteredFindings = (latestRun?.findings || []).filter((f) => {
     if (severityFilter && f.severity !== severityFilter) return false;
     if (statusFilter && f.status !== statusFilter) return false;
+    if (q && !`${f.rule_code} ${f.rule_name} ${f.description}`.toLowerCase().includes(q)) return false;
     return true;
   });
 
+  const statusChips: Array<{ key: string; label: string; count: number }> = latestRun
+    ? [
+        { key: "", label: "All", count: latestRun.findings.length },
+        { key: "FAIL", label: "Fail", count: latestRun.failed_count },
+        { key: "NEEDS REVIEW", label: "Needs review", count: latestRun.needs_review_count },
+        { key: "NOT DETECTED", label: "Not detected", count: latestRun.not_detected_count },
+        { key: "PASS", label: "Pass", count: latestRun.passed_count },
+      ]
+    : [];
+
   return (
     <AppShell>
-      <div className="space-y-5">
+      <div className="flex flex-col gap-8">
         <PageHeader
           title="Compliance Audit"
-          subtitle="Deterministic building-code rules and RERA Act, 2016 statutory checks with traceable source evidence"
-          badge={
-            activeProject && (
-              <Badge variant="info">{activeProject.jurisdiction}</Badge>
-            )
-          }
+          icon={<ShieldCheck />}
+          subtitle="Deterministic building-code rules and RERA Act, 2016 obligations, each with traceable source evidence."
+          badge={activeProject && <Badge variant="neutral">{activeProject.jurisdiction}</Badge>}
           actions={
             activeProject && (
-              <Button onClick={handleRun} disabled={running}>
-                <Play className="h-4 w-4" />
+              <Button onClick={handleRun} loading={running} data-testid="run-compliance-btn">
+                {!running && <Play className="h-4 w-4" />}
                 {running ? "Evaluating..." : "Run Compliance Audit"}
               </Button>
             )
@@ -136,187 +154,152 @@ export default function CompliancePage() {
 
         <ProjectRequiredGate loading={projectsLoading} project={activeProject}>
           {(project) => (
-            <div className="space-y-5">
+            <div className="flex flex-col gap-6">
               {project.settings && (
-                <EngineControlsPanel
-                  projectId={project.id}
-                  settings={project.settings}
-                  onUpdated={handleSettingsUpdated}
-                  compact
-                />
+                <EngineControlsPanel projectId={project.id} settings={project.settings} onUpdated={handleSettingsUpdated} compact />
               )}
 
               {disabledBanner && (
-                <Card className="border-[var(--status-review)]/40 bg-[var(--status-review)]/10 text-xs text-[var(--status-review)]">
-                  {disabledBanner} Existing audit history remains preserved
-                  below.
-                </Card>
+                <Callout tone="warning" title="Rule engine is off">
+                  {disabledBanner} Existing audit history remains preserved below.
+                </Callout>
               )}
 
               {!latestRun ? (
                 <EmptyState
-                  icon={<ShieldCheck className="h-5 w-5" />}
-                  title="No Compliance Audit Run Yet"
-                  description="Click Run Compliance Audit above to evaluate extracted CAD/BIM measurements against verified rules."
+                  icon={<ShieldCheck />}
+                  title="No compliance audit run yet"
+                  description="Run the audit to check the measurements read from your drawing against the rules for this location."
+                  action={
+                    <Button size="sm" onClick={handleRun} loading={running}>
+                      Run Compliance Audit
+                    </Button>
+                  }
                 />
               ) : (
-                <Card className="space-y-5">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-                    <div className="flex flex-wrap gap-2">
-                      <Badge variant="pass">
-                        PASS: {latestRun.passed_count}
-                      </Badge>
-                      <Badge variant="fail">
-                        FAIL: {latestRun.failed_count}
-                      </Badge>
-                      <Badge variant="unknown">
-                        NOT DETECTED: {latestRun.not_detected_count}
-                      </Badge>
-                      <Badge variant="review">
-                        NEEDS REVIEW: {latestRun.needs_review_count}
-                      </Badge>
+                <>
+                  {/* Summary */}
+                  <Card>
+                    <div className="flex flex-col gap-5 @6xl:flex-row @6xl:items-center @6xl:justify-between">
+                      <div>
+                        <p className="text-[13px] text-[var(--text-muted)]">
+                          Latest run · {formatDateTime(latestRun.executed_at)} · rule set {latestRun.jurisdiction} · RAG {latestRun.rag_enabled ? "on" : "off"}
+                        </p>
+                        <p className="mt-1 text-[22px] font-semibold tracking-[-0.025em]">
+                          {latestRun.passed_count} of {latestRun.total_rules} rules passed
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-2 gap-5 @xl:grid-cols-4 @xl:gap-10">
+                        {([
+                          ["PASS", latestRun.passed_count],
+                          ["FAIL", latestRun.failed_count],
+                          ["NEEDS REVIEW", latestRun.needs_review_count],
+                          ["NOT DETECTED", latestRun.not_detected_count],
+                        ] as const).map(([k, v]) => {
+                          const Icon = STATUS_META[k].Icon;
+                          return (
+                            <div key={k} className="min-w-0">
+                              <p className="flex items-center gap-1 text-xs text-[var(--text-secondary)]">
+                                <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: STATUS_META[k].color }} aria-hidden />
+                                <span className="truncate">{STATUS_META[k].label}</span>
+                              </p>
+                              <p className="mt-0.5 text-[22px] font-semibold tabular-nums tracking-[-0.02em]">{v}</p>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
+                    <ProportionBar
+                      className="mt-5 h-2"
+                      segments={[
+                        { value: latestRun.passed_count, color: STATUS_META.PASS.color, label: "Passed" },
+                        { value: latestRun.failed_count, color: STATUS_META.FAIL.color, label: "Failed" },
+                        { value: latestRun.needs_review_count, color: STATUS_META["NEEDS REVIEW"].color, label: "Needs review" },
+                        { value: latestRun.not_detected_count, color: STATUS_META["NOT DETECTED"].color, label: "Not detected" },
+                      ]}
+                    />
+                  </Card>
 
-                    <div className="flex flex-wrap gap-2">
-                      <Select
-                        value={severityFilter}
-                        onChange={(e) => setSeverityFilter(e.target.value)}
-                        className="py-1 text-xs"
-                      >
-                        <option value="">All Severities</option>
+                  {/* Filters */}
+                  <div className="flex flex-col gap-3 @4xl:flex-row @4xl:items-center @4xl:justify-between">
+                    <SegmentedControl
+                      ariaLabel="Filter by status"
+                      value={statusFilter}
+                      onChange={setStatusFilter}
+                      options={statusChips.map((c) => ({
+                        value: c.key,
+                        label: (
+                          <>
+                            {c.label}
+                            <span className="tabular-nums text-[var(--text-muted)]">{c.count}</span>
+                          </>
+                        ),
+                      }))}
+                    />
+                    <div className="flex flex-col gap-2 @xl:flex-row">
+                      <div className="relative">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                        <Input
+                          aria-label="Search findings"
+                          placeholder="Search rules"
+                          value={search}
+                          onChange={(e) => setSearch(e.target.value)}
+                          className="pl-9 @xl:w-60"
+                        />
+                      </div>
+                      <Select aria-label="Filter by severity" value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} className="w-full @xl:w-44">
+                        <option value="">All severities</option>
                         <option value="Critical">Critical</option>
                         <option value="High">High</option>
                         <option value="Medium">Medium</option>
-                      </Select>
-                      <Select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        className="py-1 text-xs"
-                      >
-                        <option value="">All Statuses</option>
-                        <option value="PASS">PASS</option>
-                        <option value="FAIL">FAIL</option>
-                        <option value="NOT DETECTED">NOT DETECTED</option>
-                        <option value="NEEDS REVIEW">NEEDS REVIEW</option>
+                        <option value="Low">Low</option>
                       </Select>
                     </div>
                   </div>
 
+                  {filteredFindings.length === 0 && (
+                    <p className="rounded-[var(--radius-card)] bg-[var(--bg-panel)] px-6 py-10 text-center text-[13px] text-[var(--text-secondary)]">
+                      No findings match these filters.
+                    </p>
+                  )}
+
                   {[
                     {
-                      title:
-                        "Physical Building-Code & Development-Control Checks",
-                      items: filteredFindings.filter(
-                        (f) => !f.is_statutory_rera
-                      ),
+                      title: "Physical Building-Code & Development-Control Checks",
+                      items: filteredFindings.filter((f) => !f.is_statutory_rera),
                     },
                     {
                       title: "RERA Act, 2016 Statutory Obligations",
-                      items: filteredFindings.filter(
-                        (f) => f.is_statutory_rera
-                      ),
+                      items: filteredFindings.filter((f) => f.is_statutory_rera),
                     },
                   ].map(
                     (group) =>
                       group.items.length > 0 && (
-                        <div key={group.title} className="space-y-3">
-                          <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
-                            {group.title} ({group.items.length})
+                        <section key={group.title} className="flex flex-col gap-4">
+                          <h2 className="flex items-baseline gap-2 text-[19px] font-semibold tracking-[-0.022em]">
+                            {group.title}
+                            <span className="text-[15px] font-normal tabular-nums text-[var(--text-muted)]">{group.items.length}</span>
                           </h2>
                           {group.items.map((f) => (
-                            <div
+                            <FindingCard
                               key={f.id}
-                              className="surface-panel p-4 text-xs space-y-2"
-                            >
-                              <div className="flex flex-wrap items-start justify-between gap-2">
-                                <div>
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="font-bold">
-                                      {f.rule_code}
-                                    </span>
-                                    <span className="text-[10px] text-[var(--text-muted)]">
-                                      v{f.rule_version || "1.0"}
-                                    </span>
-                                    <span className="font-semibold">
-                                      {f.rule_name}
-                                    </span>
-                                    <StatusBadge status={f.status} />
-                                    <Badge
-                                      variant={
-                                        f.severity === "Critical"
-                                          ? "critical"
-                                          : "neutral"
-                                      }
-                                    >
-                                      {f.severity}
-                                    </Badge>
-                                  </div>
-                                  <p className="mt-1.5 text-sm text-[var(--text-primary)]">{f.plain_explanation || f.description}</p>
-                                  {f.plain_explanation && (<p className="mt-1 text-[var(--text-muted)]">{f.description}</p>)}
-                                  <p className="mt-1 text-[var(--text-muted)]">
-                                    Source: {f.source_document || "rule metadata"} {f.clause_ref || ""} · rule {f.rule_verification_status === "VERIFIED" ? "verified against official source" : "not yet verified against the official source"}
-                                  </p>
-                                  <DecisionTrace trace={(f.decision_trace || []) as unknown as TraceEntry[]} />
-                                </div>
-
-                                <div className="flex flex-wrap gap-1.5">
-                                  {f.affected_object_id && (
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => {
-                                        setHighlight(
-                                          f.affected_object_id || null,
-                                          f.category
-                                        );
-                                        router.push("/viewer-2d");
-                                      }}
-                                    >
-                                      <Eye className="h-3.5 w-3.5" />
-                                      Inspect in 2D
-                                    </Button>
-                                  )}
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() =>
-                                      handleReview(f.id, "APPROVED")
-                                    }
-                                  >
-                                    Approve ({f.review_status})
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="ghost"
-                                    onClick={() =>
-                                      handleReview(f.id, "FLAGGED")
-                                    }
-                                  >
-                                    Flag
-                                  </Button>
-                                </div>
-                              </div>
-
-                              {f.evidence_items?.length > 0 && (
-                                <div className="flex flex-wrap gap-3 text-[11px] text-[var(--accent-primary)]">
-                                  {f.evidence_items.map((ev) => (
-                                    <span key={ev.id}>
-                                      • {ev.source_document} (
-                                      {ev.clause_ref || "-"}{" "}
-                                      {ev.page_number
-                                        ? `p.${ev.page_number}`
-                                        : ""}
-                                      )
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
+                              finding={f}
+                              projectId={project.id}
+                              onInspect={() => {
+                                setHighlight(f.affected_object_id || null, f.category);
+                                router.push("/viewer-2d");
+                              }}
+                              onReview={(d) => handleReview(f.id, d)}
+                              onThresholdDone={() => {
+                                void refetchRuns();
+                                void queryClient.invalidateQueries({ queryKey: ["activity", projectId] });
+                              }}
+                            />
                           ))}
-                        </div>
+                        </section>
                       )
                   )}
-                </Card>
+                </>
               )}
             </div>
           )}

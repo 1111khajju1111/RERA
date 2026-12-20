@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { apiFetch } from "@/lib/api";
-import { Button, Input, Select } from "@/components/ui/primitives";
+import { Button, Callout, Field, Input, Select } from "@/components/ui/primitives";
 import { JurisdictionSelector, useJurisdictions, type LocationValue } from "@/components/JurisdictionSelector";
 import type { Project } from "@/types";
 
@@ -52,46 +52,40 @@ export function ProjectCreateForm({
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4" data-testid="project-create-form">
-      <p className="text-sm text-[var(--text-secondary)]">
+    <form onSubmit={submit} className="space-y-5" data-testid="project-create-form">
+      <p className="text-[13px] leading-5 text-[var(--text-secondary)]">
         A project holds one building: its drawings, the rule checks and the reports. You can change these details later.
       </p>
-      <div>
-        <label className="mb-1.5 block text-sm font-medium" htmlFor="pc-name">Project name</label>
+      <Field label="Project name" htmlFor="pc-name" required>
         <Input id="pc-name" required placeholder="For example, Sunrise Apartments Block A" value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
+      </Field>
       <JurisdictionSelector value={location} onChange={setLocation} compact />
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="mb-1.5 block text-sm font-medium" htmlFor="pc-cat">Building type</label>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="Building type" htmlFor="pc-cat">
           <Select id="pc-cat" className="w-full" value={category} onChange={(e) => setCategory(e.target.value)}>
             {BUILDING_CATEGORIES.map((c) => (
               <option key={c} value={c}>{c}</option>
             ))}
           </Select>
-        </div>
-        <div>
-          <label className="mb-1.5 block text-sm font-medium" htmlFor="pc-occ">How it will be used</label>
+        </Field>
+        <Field label="How it will be used" htmlFor="pc-occ">
           <Select id="pc-occ" className="w-full" value={occupancy} onChange={(e) => setOccupancy(e.target.value)}>
             <option value="">Not sure yet</option>
             {(jur?.occupancy_types || []).map((o) => (
               <option key={o} value={o}>{o}</option>
             ))}
           </Select>
-        </div>
-        <div className="sm:col-span-2">
-          <label className="mb-1.5 block text-sm font-medium" htmlFor="pc-desc">Notes (optional)</label>
+        </Field>
+        <Field label="Notes" htmlFor="pc-desc" description="Optional. Plot number, client, phase…" className="sm:col-span-2">
           <Input id="pc-desc" placeholder="Plot number, client, phase…" value={description} onChange={(e) => setDescription(e.target.value)} />
-        </div>
+        </Field>
       </div>
-      {error && (
-        <p role="alert" className="status-review rounded-[4px] px-3 py-2 text-sm">{error}</p>
-      )}
-      <div className="flex justify-end gap-2 pt-1">
+      {error && <Callout tone="error">{error}</Callout>}
+      <div className="-mx-6 -mb-5 flex justify-end gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-panel)] px-6 py-4">
         {onCancel && (
-          <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button>
+          <Button type="button" variant="secondary" onClick={onCancel}>Cancel</Button>
         )}
-        <Button type="submit" disabled={busy}>{busy ? "Creating project…" : "Create project"}</Button>
+        <Button type="submit" loading={busy}>{busy ? "Creating project…" : "Create project"}</Button>
       </div>
     </form>
   );

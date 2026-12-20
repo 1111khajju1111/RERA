@@ -3,7 +3,20 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { CoverageBadge, StatusBadge, STATUS_PLAIN } from "@/components/ui/primitives";
-import { WorkflowStepper } from "@/components/WorkflowStepper";
+import { WorkflowGuide } from "@/components/WorkflowRail";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
+vi.mock("@/hooks/useWorkflow", () => ({
+  useWorkflow: () => ({
+    loading: false,
+    project: { id: "p1", name: "Test Block" },
+    steps: [
+      { key: "a", title: "Create project", hint: "h1", detail: "Test Block", done: true, href: "/projects/p1" },
+      { key: "b", title: "Upload drawing", hint: "Upload your building drawing.", detail: "No drawing uploaded yet", done: false, href: "/drawings" },
+      { key: "c", title: "Run compliance check", hint: "h3", detail: "Not run yet", done: false, href: "/compliance" },
+    ],
+  }),
+}));
 import { JurisdictionSelector } from "@/components/JurisdictionSelector";
 import { fmt } from "@/features/evaluation/EvalCharts";
 
@@ -43,23 +56,15 @@ describe("Metric formatting", () => {
   });
 });
 
-describe("Guided workflow", () => {
-  it("highlights the first unfinished step and opens it", () => {
-    const onOpen = vi.fn();
-    render(
-      <WorkflowStepper
-        onOpen={onOpen}
-        steps={[
-          { key: "a", title: "Create project", hint: "h1", done: true },
-          { key: "b", title: "Upload drawing", hint: "Upload your building drawing.", done: false, target: "cad" },
-          { key: "c", title: "Run compliance check", hint: "h3", done: false, target: "compliance" },
-        ]}
-      />
-    );
-    expect(screen.getByText("Step 2 of 3 · 1 done")).toBeTruthy();
+describe("Guided workflow (thermometer rail)", () => {
+  it("marks the first unfinished step as now and reveals full details on click", () => {
+    render(<WorkflowGuide inline />);
+    expect(screen.getByText("1 of 3 steps")).toBeTruthy();
+    expect(screen.getByText("Do this now")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Upload drawing/ }));
     expect(screen.getByText("Upload your building drawing.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Go to this step" }));
-    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ key: "b" }));
+    expect(screen.getByText("No drawing uploaded yet")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Go to this step/ }).getAttribute("href")).toBe("/drawings");
   });
 });
 

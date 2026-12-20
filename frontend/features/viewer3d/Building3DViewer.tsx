@@ -17,7 +17,14 @@ import {
   ArrowLeft,
   ArrowRight,
 } from "lucide-react";
-import { Badge, Button } from "@/components/ui/primitives";
+import { Badge, IconButton, SegmentedControl, cn } from "@/components/ui/primitives";
+import { useAppStore } from "@/stores/useAppStore";
+
+const PALETTE = {
+  light: { bg: "#eceef2", cell: "#dfe1e6", section: "#c4c6cc", wall: "#f7f7f9", slab: "#d6d6da", door: "#c9a77f", glass: "#9cc9e8", column: "#a1a1a6", label: "#1d1d1f", selected: "#0071e3", lamp: "#fff4e0" },
+  dark: { bg: "#131315", cell: "#1f1f22", section: "#3a3a3d", wall: "#d8d8dc", slab: "#4a4a4e", door: "#a88763", glass: "#6fb3e0", column: "#8e8e93", label: "#f5f5f7", selected: "#0a84ff", lamp: "#fff4e0" },
+};
+type Palette = (typeof PALETTE)["light"];
 
 export interface Scene3DData {
   parameters: {
@@ -119,7 +126,7 @@ function IfcMeshObject({
       }}
     >
       <meshStandardMaterial
-        color={selected ? "#FFFFFF" : meshData.color}
+        color={selected ? "#0a84ff" : meshData.color}
         transparent={meshData.ifc_type === "IfcWindow"}
         opacity={meshData.ifc_type === "IfcWindow" ? 0.55 : 1}
         roughness={0.7}
@@ -226,6 +233,7 @@ function BuildingMeshes({
   selectedId,
   onSelect,
   daylight,
+  pal,
 }: {
   scene: Scene3DData;
   cutawayRatio: number;
@@ -233,6 +241,7 @@ function BuildingMeshes({
   selectedId: string | null;
   onSelect: (label: string, id: string) => void;
   daylight: boolean;
+  pal: Palette;
 }) {
   const floorsToRender = scene.floors.length
     ? scene.floors
@@ -256,8 +265,8 @@ function BuildingMeshes({
       ) : (
         <>
           <ambientLight intensity={0.28} />
-          <pointLight position={[0, 3.2, 0]} intensity={25} color="#BDBDBD" />
-          <pointLight position={[5, 3.2, -4]} intensity={18} color="#BDBDBD" />
+          <pointLight position={[0, 3.2, 0]} intensity={25} color={pal.lamp} />
+          <pointLight position={[5, 3.2, -4]} intensity={18} color={pal.lamp} />
         </>
       )}
 
@@ -289,7 +298,7 @@ function BuildingMeshes({
                   scene.bounds_3d.depth + 2,
                 ]}
               />
-              <meshStandardMaterial color="#777777" roughness={0.85} />
+              <meshStandardMaterial color={pal.slab} roughness={0.85} />
             </mesh>
 
             {/* Extruded Walls */}
@@ -307,7 +316,7 @@ function BuildingMeshes({
                 >
                   <boxGeometry args={[w.length, wallCutH, w.thickness]} />
                   <meshStandardMaterial
-                    color={isSel ? "#FFFFFF" : "#BDBDBD"}
+                    color={isSel ? pal.selected : pal.wall}
                     roughness={0.7}
                   />
                 </mesh>
@@ -325,7 +334,7 @@ function BuildingMeshes({
                 }}
               >
                 <boxGeometry args={[d.width, Math.min(d.height, wallCutH), d.thickness]} />
-                <meshStandardMaterial color="#BDBDBD" roughness={0.6} />
+                <meshStandardMaterial color={pal.door} roughness={0.6} />
               </mesh>
             ))}
 
@@ -342,7 +351,7 @@ function BuildingMeshes({
               >
                 <boxGeometry args={[w.width, w.height, w.thickness]} />
                 <meshStandardMaterial
-                  color="#FFFFFF"
+                  color={pal.glass}
                   transparent
                   opacity={0.55}
                 />
@@ -356,7 +365,7 @@ function BuildingMeshes({
                 position={[c.position[0], wallCutH / 2, c.position[2]]}
               >
                 <cylinderGeometry args={[c.radius, c.radius, wallCutH, 16]} />
-                <meshStandardMaterial color="#777777" />
+                <meshStandardMaterial color={pal.column} />
               </mesh>
             ))}
 
@@ -367,7 +376,7 @@ function BuildingMeshes({
                 key={`${fl.floor_number}-room-${r.id}`}
                 position={r.label_position}
                 fontSize={0.42}
-                color="#FFFFFF"
+                color={pal.label}
                 anchorX="center"
                 anchorY="middle"
               >
@@ -384,10 +393,15 @@ function BuildingMeshes({
 export function Building3DViewer({
   scene,
   highlightedObjectId,
+  tall = false,
 }: {
   scene: Scene3DData;
   highlightedObjectId: string | null;
+  /** Give the viewport most of the screen (dedicated 3D Explorer page). */
+  tall?: boolean;
 }) {
+  const theme = useAppStore((s) => s.theme);
+  const pal = PALETTE[theme === "dark" ? "dark" : "light"];
   const containerRef = useRef<HTMLDivElement>(null);
   const [firstPerson, setFirstPerson] = useState(false);
   const [daylight, setDaylight] = useState(true);
@@ -435,38 +449,29 @@ export function Building3DViewer({
   return (
     <div
       ref={containerRef}
-      className="surface-panel flex flex-col overflow-hidden"
+      className="surface-card flex flex-col overflow-hidden"
     >
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 py-2 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <Button
+          <SegmentedControl
             size="sm"
-            variant={!firstPerson ? "primary" : "outline"}
-            onClick={() => setFirstPerson(false)}
-          >
-            <Box className="h-3.5 w-3.5" />
-            Orbit 3D
-          </Button>
-          <Button
-            size="sm"
-            variant={firstPerson ? "primary" : "outline"}
-            onClick={() => setFirstPerson(true)}
-          >
-            <Footprints className="h-3.5 w-3.5" />
-            First-Person Walk
-          </Button>
-
+            ariaLabel="Camera mode"
+            value={firstPerson ? "walk" : "orbit"}
+            onChange={(v) => setFirstPerson(v === "walk")}
+            options={[
+              { value: "orbit", label: "Orbit 3D", icon: <Box /> },
+              { value: "walk", label: "First-Person Walk", icon: <Footprints /> },
+            ]}
+          />
           {scene.parameters.height_is_estimated && (
-            <Badge variant="review">
-              Estimated Height ({scene.parameters.wall_height_m}m)
-            </Badge>
+            <Badge variant="review">Estimated height · {scene.parameters.wall_height_m} m</Badge>
           )}
-          {selectedLabel && <Badge variant="info">Selected: {selectedLabel}</Badge>}
+          {selectedLabel && <Badge variant="accent">Selected: {selectedLabel}</Badge>}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+        <div className="flex flex-wrap items-center gap-1">
+          <label className="mr-2 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
             Cutaway
             <input
               type="range"
@@ -475,70 +480,55 @@ export function Building3DViewer({
               step={0.05}
               value={cutawayRatio}
               onChange={(e) => setCutawayRatio(parseFloat(e.target.value))}
-              className="w-20 accent-cyan-400"
+              className="w-24"
+              aria-label="Cutaway height"
             />
           </label>
-          <Button
-            size="sm"
-            variant="outline"
+          <button
+            type="button"
             onClick={() => setDaylight(!daylight)}
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--fill-secondary)] px-3 text-[13px] font-medium hover:bg-[var(--fill-secondary-hover)]"
           >
-            {daylight ? (
-              <Sun className="h-3.5 w-3.5 text-[var(--status-review)]" />
-            ) : (
-              <Lightbulb className="h-3.5 w-3.5 text-[var(--status-review)]" />
-            )}
+            {daylight ? <Sun className="h-3.5 w-3.5 text-[var(--status-review)]" /> : <Lightbulb className="h-3.5 w-3.5 text-[var(--status-review)]" />}
             {daylight ? "Daylight" : "Interior"}
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setResetSignal((s) => s + 1)}
-            aria-label="Reset 3D camera"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleScreenshot}
-            aria-label="Capture 3D screenshot"
-          >
-            <Camera className="h-3.5 w-3.5" />
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={handleFullscreen}
-            aria-label="Fullscreen 3D view"
-          >
-            <Maximize2 className="h-3.5 w-3.5" />
-          </Button>
+          </button>
+          <IconButton label="Reset 3D camera" onClick={() => setResetSignal((s) => s + 1)} className="h-8 w-8">
+            <RotateCcw className="h-4 w-4" />
+          </IconButton>
+          <IconButton label="Capture 3D screenshot" onClick={handleScreenshot} className="h-8 w-8">
+            <Camera className="h-4 w-4" />
+          </IconButton>
+          <IconButton label="Fullscreen 3D view" onClick={handleFullscreen} className="h-8 w-8">
+            <Maximize2 className="h-4 w-4" />
+          </IconButton>
         </div>
       </div>
 
       {/* Floor visibility toggles */}
       {scene.floors.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px]">
-          <span className="text-[var(--text-secondary)]">Floors:</span>
+        <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border-subtle)] px-4 py-2 text-xs">
+          <span className="text-[var(--text-muted)]">Floors</span>
           {scene.floors.map((fl) => (
             <button
               key={fl.floor_number}
+              type="button"
+              aria-pressed={visibleFloors.has(fl.floor_number)}
               onClick={() => toggleFloor(fl.floor_number)}
-              className={`rounded px-2 py-0.5 border ${
+              className={cn(
+                "cursor-pointer rounded-full px-2.5 py-1 font-medium transition-colors",
                 visibleFloors.has(fl.floor_number)
-                  ? "border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]"
-                  : "border-[var(--border-subtle)] text-[var(--text-secondary)]"
-              }`}
+                  ? "bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                  : "bg-[var(--fill-secondary)] text-[var(--text-secondary)]"
+              )}
             >
-              {fl.name} ({fl.elevation_m}m)
+              {fl.name} · {fl.elevation_m} m
             </button>
           ))}
         </div>
       )}
 
       {/* 3D Canvas */}
-      <div className="relative h-96 w-full bg-[#000000] sm:h-[460px]">
+      <div className={cn("relative w-full", tall ? "h-[62vh] min-h-[420px] lg:h-[calc(100vh-17rem)]" : "h-96 sm:h-[460px]")} style={{ background: pal.bg }}>
         <Canvas
           shadows
           dpr={[1, 1.5]}
@@ -548,8 +538,8 @@ export function Building3DViewer({
         >
           {/* lower the resolution while the camera moves, restore it when still */}
           <AdaptiveDpr pixelated />
-          <color attach="background" args={[daylight ? "#080808" : "#080808"]} />
-          <Grid args={[60, 60]} cellColor="#080808" sectionColor="#777777" />
+          <color attach="background" args={[pal.bg]} />
+          <Grid args={[60, 60]} cellColor={pal.cell} sectionColor={pal.section} />
           <BuildingMeshes
             scene={scene}
             cutawayRatio={cutawayRatio}
@@ -560,6 +550,7 @@ export function Building3DViewer({
               setSelectedId(id);
             }}
             daylight={daylight}
+            pal={pal}
           />
           {!firstPerson ? (
             <OrbitControls key={resetSignal} makeDefault enableDamping />
@@ -571,21 +562,21 @@ export function Building3DViewer({
             />
           )}
           {/* Local lighting only: no external HDR download, so the viewer works offline. */}
-          <hemisphereLight args={["#FFFFFF", "#303030", daylight ? 0.9 : 0.35]} />
+          <hemisphereLight args={["#FFFFFF", "#8e8e93", daylight ? 0.9 : 0.35]} />
         </Canvas>
 
         {/* First-Person instructions & Mobile touch D-Pad */}
         {firstPerson && (
           <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between">
-            <div className="rounded-lg bg-[#111111]/80 px-3 py-1.5 text-[11px] text-[#F2F2F2] ">
+            <div className="rounded-full bg-black/55 px-3.5 py-1.5 text-xs text-white backdrop-blur-md">
               <strong>WASD / Arrows</strong> to walk • <strong>Drag mouse</strong> to look around
             </div>
-            <div className="pointer-events-auto grid grid-cols-3 gap-1 rounded-xl bg-[#111111]/80 p-1.5  md:hidden">
+            <div className="pointer-events-auto grid grid-cols-3 gap-1 rounded-2xl bg-black/50 p-1.5 backdrop-blur-md md:hidden">
               <div />
               <button
                 onPointerDown={() => setTouchMove({ forward: 1, strafe: 0 })}
                 onPointerUp={() => setTouchMove({ forward: 0, strafe: 0 })}
-                className="rounded bg-[#191919] p-2 text-white"
+                className="rounded-xl bg-white/15 p-2.5 text-white"
               >
                 <ArrowUp className="h-4 w-4" />
               </button>
@@ -593,21 +584,21 @@ export function Building3DViewer({
               <button
                 onPointerDown={() => setTouchMove({ forward: 0, strafe: -1 })}
                 onPointerUp={() => setTouchMove({ forward: 0, strafe: 0 })}
-                className="rounded bg-[#191919] p-2 text-white"
+                className="rounded-xl bg-white/15 p-2.5 text-white"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
               <button
                 onPointerDown={() => setTouchMove({ forward: -1, strafe: 0 })}
                 onPointerUp={() => setTouchMove({ forward: 0, strafe: 0 })}
-                className="rounded bg-[#191919] p-2 text-white"
+                className="rounded-xl bg-white/15 p-2.5 text-white"
               >
                 <ArrowDown className="h-4 w-4" />
               </button>
               <button
                 onPointerDown={() => setTouchMove({ forward: 0, strafe: 1 })}
                 onPointerUp={() => setTouchMove({ forward: 0, strafe: 0 })}
-                className="rounded bg-[#191919] p-2 text-white"
+                className="rounded-xl bg-white/15 p-2.5 text-white"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
