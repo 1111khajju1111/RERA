@@ -1,0 +1,348 @@
+{
+ "generated_at": "2026-12-12T18:27:35",
+ "commit": "1ff10e6",
+ "python": "3.13.18",
+ "rules": 24,
+ "E1_extraction": {
+  "development/rule_based": {
+   "task": "rase_extraction",
+   "sample_count": 17,
+   "config": {
+    "text_similarity": "word-overlap accuracy with chunk penalty (w=0.5), after Al-Turki et al. 2024",
+    "structural_similarity": "exp(-GED / mean node count) over RASE trees",
+    "clause_match": "kind + parameter + comparator; value accuracy checked separately"
+   },
+   "metrics": {
+    "text_similarity": 0.803169,
+    "text_similarity_unadjusted": 0.820423,
+    "structural_similarity": 0.904189,
+    "clause_precision": 0.944444,
+    "clause_recall": 0.944444,
+    "clause_f1": 0.944444,
+    "value_accuracy": 1.0,
+    "exact_rule_rate": 0.882353,
+    "valid_output_rate": 1.0,
+    "latency_mean_ms": 0.161
+   },
+   "per_class": {
+    "requirements": {
+     "tp": 21,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0
+    },
+    "applicability": {
+     "tp": 13,
+     "fp": 2,
+     "fn": 0,
+     "precision": 0.8667,
+     "recall": 1.0,
+     "f1": 0.9286
+    },
+    "selection": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 2,
+     "precision": null,
+     "recall": 0.0,
+     "f1": 0.0
+    },
+    "exceptions": {
+     "tp": 0,
+     "fp": 0,
+     "fn": 0,
+     "precision": null,
+     "recall": null,
+     "f1": null
+    }
+   },
+   "per_item": [
+    {
+     "id": "AP-T5-a",
+     "text_similarity": 1.0,
+     "structural_similarity": 1.0,
+     "exact": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 3
+    },
+    {
+     "id": "AP-T5-b",
+     "text_similarity": 1.0,
+     "structural_similarity": 1.0,
+     "exact": true,
+     "tp": 3,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 3
+    },
+    {
+     "id": "AP-T8-a",
+     "text_similarity": 0.9524,
+     "structural_similarity": 0.926,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "AP-T8-b",
+     "text_similarity": 0.8333,
+     "structural_similarity": 0.926,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "AP-T8-c",
+     "text_similarity": 0.9375,
+     "structural_similarity": 0.926,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "AP-2-172",
+     "text_similarity": 0.7778,
+     "structural_similarity": 1.0,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "AP-T9-a",
+     "text_similarity": 0.8824,
+     "structural_similarity": 0.926,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "AP-T9-b",
+     "text_similarity": 0.8333,
+     "structural_similarity": 0.926,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "AP-T9-c",
+     "text_similarity": 0.4432,
+     "structural_similarity": 0.4803,
+     "exact": false,
+     "tp": 1,
+     "fp": 1,
+     "fn": 2,
+     "value_correct": 1
+    },
+    {
+     "id": "AP-57-7g",
+     "text_similarity": 0.7667,
+     "structural_similarity": 1.0,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "MH-FSI",
+     "text_similarity": 0.875,
+     "structural_similarity": 0.926,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "MH-COV",
+     "text_similarity": 0.85,
+     "structural_similarity": 0.926,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "MH-FRONT",
+     "text_similarity": 0.625,
+     "structural_similarity": 1.0,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "MH-REAR",
+     "text_similarity": 0.8947,
+     "structural_similarity": 1.0,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "MH-ROOM",
+     "text_similarity": 1.0,
+     "structural_similarity": 1.0,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "MH-CORR",
+     "text_similarity": 0.6667,
+     "structural_similarity": 0.926,
+     "exact": true,
+     "tp": 2,
+     "fp": 0,
+     "fn": 0,
+     "value_correct": 2
+    },
+    {
+     "id": "RERA-4-2-h",
+     "text_similarity": 0.3159,
+     "structural_similarity": 0.4832,
+     "exact": false,
+     "tp": 1,
+     "fp": 1,
+     "fn": 0,
+     "value_correct": 1
+    }
+   ],
+   "curves": {},
+   "warnings": [],
+   "n": 17
+  },
+  "development/llm": {
+   "skipped": "GROQ_API_KEY is not configured."
+  }
+ },
+ "E2_checking": {
+  "maharashtra_unit": {
+   "n": 28,
+   "metrics": {
+    "overall_agreement": 1.0,
+    "cohens_kappa": 1.0,
+    "correct_pass": 10,
+    "correct_fail": 8,
+    "false_pass": 0,
+    "false_fail": 0,
+    "unsafe_pass": 0,
+    "false_pass_rate": 0.0,
+    "false_fail_rate": 0.0,
+    "not_detected_frequency": 0.107143,
+    "needs_review_frequency": 0.214286,
+    "not_applicable_frequency": 0.035714,
+    "applicability_errors": 0
+   },
+   "mismatches": [],
+   "status_distribution": {
+    "PASS": 10,
+    "FAIL": 8,
+    "NOT DETECTED": 3,
+    "NEEDS REVIEW": 6,
+    "NOT APPLICABLE": 1
+   }
+  },
+  "andhra_pradesh": {
+   "n": 36,
+   "metrics": {
+    "overall_agreement": 1.0,
+    "cohens_kappa": 1.0,
+    "correct_pass": 9,
+    "correct_fail": 13,
+    "false_pass": 0,
+    "false_fail": 0,
+    "unsafe_pass": 0,
+    "false_pass_rate": 0.0,
+    "false_fail_rate": 0.0,
+    "not_detected_frequency": 0.083333,
+    "needs_review_frequency": 0.138889,
+    "not_applicable_frequency": 0.166667,
+    "applicability_errors": 0
+   },
+   "mismatches": [],
+   "status_distribution": {
+    "PASS": 9,
+    "FAIL": 13,
+    "NOT APPLICABLE": 6,
+    "NEEDS REVIEW": 5,
+    "NOT DETECTED": 3
+   }
+  },
+  "drawings_end_to_end": {
+   "n": 96,
+   "drawings": 12,
+   "metrics": {
+    "overall_agreement": 0.916667,
+    "cohens_kappa": 0.828571,
+    "correct_pass": 60,
+    "correct_fail": 28,
+    "false_pass": 0,
+    "false_fail": 0,
+    "unsafe_pass": 0,
+    "false_pass_rate": 0.0,
+    "false_fail_rate": 0.0,
+    "not_detected_frequency": 0.0,
+    "needs_review_frequency": 0.083333,
+    "not_applicable_frequency": 0.0,
+    "applicability_errors": 0
+   },
+   "disagreements": 8,
+   "disagreements_that_are_abstentions": 8
+  },
+  "real_plans": {
+   "skipped": "no expert-labelled real plans yet (research/labelling_kit)"
+  },
+  "llm_judge": {
+   "skipped": "GROQ_API_KEY is not configured."
+  }
+ },
+ "E3_properties": {
+  "cases": 64,
+  "passing_cases_perturbed": 19,
+  "checks": {
+   "determinism": {
+    "checked": 64,
+    "violations": []
+   },
+   "missing_value_never_passes": {
+    "checked": 27,
+    "violations": []
+   },
+   "low_confidence_never_passes": {
+    "checked": 27,
+    "violations": []
+   },
+   "unit_invariance": {
+    "checked": 106,
+    "violations": []
+   },
+   "trace_complete": {
+    "checked": 57,
+    "violations": []
+   }
+  }
+ }
+}

@@ -1,0 +1,2 @@
+case_id,drawing_file,rule_code,state_code,occupancy_type,building_height_m,dwelling_unit_area_sqm,reference_value,reference_unit,expected_status,annotator,notes
+GNT-001:AP-CORR-01,GNT-001.dxf,AP-CORR-01,AP,Individual residential,6.5,140,0.95,m,FAIL,annotator_a,"measured narrowest corridor between grid C and D"

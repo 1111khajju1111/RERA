@@ -1,0 +1,82 @@
+{
+  "measured_at": "2026-12-12T12:49:35.662Z",
+  "project": "mobile-viewport",
+  "viewport": {
+    "width": 393,
+    "height": 727
+  },
+  "browser": "chromium (headless)",
+  "note": "rAF frame sampling + PerformanceObserver longtask. Headless, software rendering, no GPU: a pessimistic lower bound.",
+  "results": [
+    {
+      "name": "idle dashboard (baseline)",
+      "frames": 91,
+      "fps_median": 60,
+      "frame_ms_p95": 16.8,
+      "frame_ms_max": 16.8,
+      "dropped_pct": 0,
+      "long_tasks": 0,
+      "long_task_ms": 0
+    },
+    {
+      "name": "page transition: dashboard → projects (client-side link)",
+      "frames": 97,
+      "fps_median": 60,
+      "frame_ms_p95": 16.8,
+      "frame_ms_max": 66.7,
+      "dropped_pct": 1,
+      "long_tasks": 2,
+      "long_task_ms": 138
+    },
+    {
+      "name": "modal open/close: new project",
+      "frames": 39,
+      "fps_median": 60,
+      "frame_ms_p95": 16.7,
+      "frame_ms_max": 16.8,
+      "dropped_pct": 0,
+      "long_tasks": 0,
+      "long_task_ms": 0
+    },
+    {
+      "name": "loading indicators: run compliance audit",
+      "frames": 50,
+      "fps_median": 60,
+      "frame_ms_p95": 16.8,
+      "frame_ms_max": 16.8,
+      "dropped_pct": 0,
+      "long_tasks": 0,
+      "long_task_ms": 0
+    },
+    {
+      "name": "2D viewer: pan and zoom",
+      "frames": 72,
+      "fps_median": 60,
+      "frame_ms_p95": 16.8,
+      "frame_ms_max": 16.8,
+      "dropped_pct": 0,
+      "long_tasks": 0,
+      "long_task_ms": 0
+    },
+    {
+      "name": "3D viewer: camera orbit",
+      "frames": 164,
+      "fps_median": 30,
+      "frame_ms_p95": 33.4,
+      "frame_ms_max": 33.5,
+      "dropped_pct": 51.2,
+      "long_tasks": 0,
+      "long_task_ms": 0
+    },
+    {
+      "name": "dashboard charts: install samples and render",
+      "frames": 47,
+      "fps_median": 60,
+      "frame_ms_p95": 16.7,
+      "frame_ms_max": 16.7,
+      "dropped_pct": 0,
+      "long_tasks": 0,
+      "long_task_ms": 0
+    }
+  ]
+}

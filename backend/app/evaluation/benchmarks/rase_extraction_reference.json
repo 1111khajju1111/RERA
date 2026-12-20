@@ -1,0 +1,573 @@
+{
+ "name": "rase_extraction_reference",
+ "task_type": "rase_extraction",
+ "synthetic": false,
+ "notice": "Regulation clauses paraphrased from the AP Building Rules 2017 (secondary copy), a Maharashtra UDCPR 2020 summary and the RERA Act 2016, with reference RASE annotations written by the project team. The annotations are NOT expert-reviewed; have a domain expert check them before publishing results. IMPORTANT: the rule-based baseline extractor was developed while looking at these clauses, so scores on this set are development scores, not held-out results. For a fair comparison, write and annotate NEW clauses (split = 'test') before running any extractor on them.",
+ "licence": "Clause paraphrases of government regulations; annotations CC-BY-4.0 by the project team",
+ "ground_truth_source": "Project-team RASE annotations (not expert-reviewed)",
+ "records": [
+  {
+   "id": "AP-T5-a",
+   "source": "AP Building Rules 2017, Rule 4(1)(b), Table-5",
+   "text": "In dwelling units up to 50 sq.m, every habitable room shall have a minimum area of 7.5 sq.m and a minimum width of 2.1 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "min_habitable_room_area_sqm",
+      "op": ">=",
+      "value": 7.5,
+      "unit": "sqm",
+      "text": "minimum area of 7.5 sq.m"
+     },
+     {
+      "id": "R2",
+      "param": "min_habitable_room_width_m",
+      "op": ">=",
+      "value": 2.1,
+      "unit": "m",
+      "text": "minimum width of 2.1 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "dwelling_unit_area_sqm",
+      "op": "<=",
+      "value": 50,
+      "unit": "sqm",
+      "text": "dwelling units up to 50 sq.m"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "AP-T5-b",
+   "source": "AP Building Rules 2017, Rule 4(1)(b), Table-5",
+   "text": "In dwelling units above 50 sq.m, every habitable room shall have a minimum area of 9.5 sq.m and a minimum width of 2.4 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "min_habitable_room_area_sqm",
+      "op": ">=",
+      "value": 9.5,
+      "unit": "sqm",
+      "text": "minimum area of 9.5 sq.m"
+     },
+     {
+      "id": "R2",
+      "param": "min_habitable_room_width_m",
+      "op": ">=",
+      "value": 2.4,
+      "unit": "m",
+      "text": "minimum width of 2.4 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "dwelling_unit_area_sqm",
+      "op": ">",
+      "value": 50,
+      "unit": "sqm",
+      "text": "dwelling units above 50 sq.m"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "AP-T8-a",
+   "source": "AP Building Rules 2017, Rule 6(14), Table-8",
+   "text": "For individual residential buildings, the minimum width of the stairway shall be 1.00 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "staircase_width_m",
+      "op": ">=",
+      "value": 1.0,
+      "unit": "m",
+      "text": "minimum width of the stairway shall be 1.00 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.occupancy_type",
+      "op": "in",
+      "value": [
+       "Individual residential"
+      ],
+      "unit": "",
+      "text": "individual residential buildings"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "AP-T8-b",
+   "source": "AP Building Rules 2017, Rule 6(14), Table-8",
+   "text": "For other residential buildings such as apartments, the stairway width shall not be less than 1.25 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "staircase_width_m",
+      "op": ">=",
+      "value": 1.25,
+      "unit": "m",
+      "text": "not be less than 1.25 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.occupancy_type",
+      "op": "in",
+      "value": [
+       "Residential apartments"
+      ],
+      "unit": "",
+      "text": "other residential buildings"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "AP-T8-c",
+   "source": "AP Building Rules 2017, Rule 6(14), Table-8",
+   "text": "In educational buildings the stairway shall have a minimum width of 1.50 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "staircase_width_m",
+      "op": ">=",
+      "value": 1.5,
+      "unit": "m",
+      "text": "minimum width of 1.50 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.occupancy_type",
+      "op": "in",
+      "value": [
+       "Educational"
+      ],
+      "unit": "",
+      "text": "educational buildings"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "AP-2-172",
+   "source": "AP Building Rules 2017, Rule 2(172)",
+   "text": "Every staircase shall have treads of not less than 25 cm and the riser shall not exceed 17.5 cm.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "stair_tread_cm",
+      "op": ">=",
+      "value": 25,
+      "unit": "cm",
+      "text": "treads of not less than 25 cm"
+     },
+     {
+      "id": "R2",
+      "param": "stair_riser_cm",
+      "op": "<=",
+      "value": 17.5,
+      "unit": "cm",
+      "text": "riser shall not exceed 17.5 cm"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "AP-T9-a",
+   "source": "AP Building Rules 2017, Rule 6(15), Table-9",
+   "text": "In individual residential buildings the corridor shall be at least 1.00 m wide.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1.0,
+      "unit": "m",
+      "text": "at least 1.00 m wide"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.occupancy_type",
+      "op": "in",
+      "value": [
+       "Individual residential"
+      ],
+      "unit": "",
+      "text": "individual residential buildings"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "AP-T9-b",
+   "source": "AP Building Rules 2017, Rule 6(15), Table-9",
+   "text": "For other residential buildings such as apartments, the corridor width shall not be less than 1.25 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1.25,
+      "unit": "m",
+      "text": "not be less than 1.25 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.occupancy_type",
+      "op": "in",
+      "value": [
+       "Residential apartments"
+      ],
+      "unit": "",
+      "text": "other residential buildings"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "AP-T9-c",
+   "source": "AP Building Rules 2017, Rule 6(15), Table-9",
+   "text": "In hotels and other non-residential buildings the corridor shall have a minimum width of 1.50 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1.5,
+      "unit": "m",
+      "text": "minimum width of 1.50 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [
+     {
+      "id": "S1",
+      "param": "context.occupancy_type",
+      "op": "in",
+      "value": [
+       "Hotel"
+      ],
+      "unit": "",
+      "text": "hotels"
+     },
+     {
+      "id": "S2",
+      "param": "context.occupancy_type",
+      "op": "in",
+      "value": [
+       "Educational",
+       "Commercial",
+       "Institutional",
+       "Assembly",
+       "Industrial"
+      ],
+      "unit": "",
+      "text": "other non-residential buildings"
+     }
+    ],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "AP-57-7g",
+   "source": "AP Building Rules 2017, Rule 57(7)(g)",
+   "text": "Rain water harvesting structures shall be provided within the plot for all non-high-rise buildings below 18 m height.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "rain_water_harvesting_provided",
+      "op": "is_true",
+      "unit": "bool",
+      "text": "Rain water harvesting structures shall be provided"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "building_height_m",
+      "op": "<",
+      "value": 18,
+      "unit": "m",
+      "text": "non-high-rise buildings below 18 m height"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "MH-FSI",
+   "source": "Maharashtra UDCPR 2020 summary, Reg. 6.1.1",
+   "text": "The basic FSI for residential plots shall not exceed 1.10.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "far_fsi",
+      "op": "<=",
+      "value": 1.1,
+      "unit": "ratio",
+      "text": "shall not exceed 1.10"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.building_category",
+      "op": "in",
+      "value": [
+       "Residential"
+      ],
+      "unit": "",
+      "text": "residential plots"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "MH-COV",
+   "source": "Maharashtra UDCPR 2020 summary, Reg. 6.2",
+   "text": "The maximum permissible ground coverage for residential plots is 50%.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "ground_coverage_pct",
+      "op": "<=",
+      "value": 50,
+      "unit": "%",
+      "text": "maximum permissible ground coverage ... 50%"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.building_category",
+      "op": "in",
+      "value": [
+       "Residential"
+      ],
+      "unit": "",
+      "text": "residential plots"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "MH-FRONT",
+   "source": "Maharashtra UDCPR 2020 summary, Reg. 6.2.1",
+   "text": "For buildings abutting roads between 9 m and 12 m width, the front marginal open space shall be at least 4.5 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "front_setback_m",
+      "op": ">=",
+      "value": 4.5,
+      "unit": "m",
+      "text": "front marginal open space shall be at least 4.5 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "road_width_m",
+      "op": "between",
+      "value": 9,
+      "unit": "m",
+      "text": "roads between 9 m and 12 m width",
+      "value_max": 12
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "MH-REAR",
+   "source": "Maharashtra UDCPR 2020 summary, Reg. 6.2.2",
+   "text": "For buildings up to 15 m height, the rear marginal open space shall not be less than 3.0 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "rear_setback_m",
+      "op": ">=",
+      "value": 3.0,
+      "unit": "m",
+      "text": "shall not be less than 3.0 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "building_height_m",
+      "op": "<=",
+      "value": 15,
+      "unit": "m",
+      "text": "buildings up to 15 m height"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "MH-ROOM",
+   "source": "Maharashtra UDCPR 2020 summary, Reg. 9.2",
+   "text": "Every habitable room shall have a minimum floor area of 9.5 sq.m and a minimum clear width of 2.4 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "min_habitable_room_area_sqm",
+      "op": ">=",
+      "value": 9.5,
+      "unit": "sqm",
+      "text": "minimum floor area of 9.5 sq.m"
+     },
+     {
+      "id": "R2",
+      "param": "min_habitable_room_width_m",
+      "op": ">=",
+      "value": 2.4,
+      "unit": "m",
+      "text": "minimum clear width of 2.4 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "MH-CORR",
+   "source": "Maharashtra UDCPR 2020 summary, Reg. 9.11",
+   "text": "The minimum clear width of a residential common corridor shall be 1.2 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1.2,
+      "unit": "m",
+      "text": "minimum clear width ... 1.2 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.building_category",
+      "op": "in",
+      "value": [
+       "Residential"
+      ],
+      "unit": "",
+      "text": "residential"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  },
+  {
+   "id": "RERA-4-2-h",
+   "source": "RERA Act 2016, Section 4(2)(h)",
+   "text": "The promoter shall disclose the number, type and the carpet area of apartments for sale in the project.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "rera_carpet_area_disclosure_provided",
+      "op": "is_true",
+      "unit": "bool",
+      "text": "shall disclose ... the carpet area of apartments"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "development"
+  }
+ ]
+}

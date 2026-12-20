@@ -1,25 +1,219 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-@layer base {
-  body {
-    @apply bg-background text-white antialiased;
-    background-image:
-      radial-gradient(circle at 20% -10%, rgba(59,130,246,0.15), transparent 40%),
-      radial-gradient(circle at 80% 0%, rgba(168,85,247,0.12), transparent 40%);
-    background-attachment: fixed;
+/*
+ * RERA AUDITOR AI — monochrome design system
+ * Palette is restricted to: #000000 #080808 #111111 #191919 #303030 #777777 #BDBDBD #F2F2F2 #FFFFFF.
+ * Status is never communicated by colour alone: every status pairs an icon, a word and a
+ * distinct outline pattern (solid / dashed / dotted / struck) — see .status-* below.
+ */
+
+@theme {
+  --font-sans: "Montserrat", "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+
+:root {
+  /* Light theme */
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-panel: #f2f2f2;
+  --bg-elevated: #ffffff;
+  --border-subtle: #bdbdbd;
+  --border-strong: #777777;
+
+  --text-primary: #000000;
+  --text-secondary: #303030;
+  --text-muted: #777777;
+
+  --accent-primary: #000000;
+  --accent-hover: #191919;
+  --accent-contrast: #ffffff;
+  --accent-cyan: #000000;
+  --accent-soft: rgba(0, 0, 0, 0.06);
+
+  --status-pass: #000000;
+  --status-fail: #000000;
+  --status-review: #303030;
+  --status-muted: #777777;
+  /* legacy aliases used by older components */
+  --status-success: var(--status-pass);
+  --status-warning: var(--status-review);
+  --status-error: var(--status-fail);
+
+  --chart-1: #000000;
+  --chart-2: #777777;
+  --chart-3: #bdbdbd;
+  --chart-grid: #f2f2f2;
+
+  --radius-card: 6px;
+  --radius-panel: 4px;
+  --shadow-card: none;
+  --shadow-popover: 0 0 0 1px #bdbdbd, 0 18px 40px rgba(0, 0, 0, 0.12);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --bg-canvas: #000000;
+  --bg-surface: #080808;
+  --bg-panel: #111111;
+  --bg-elevated: #191919;
+  --border-subtle: #303030;
+  --border-strong: #777777;
+
+  --text-primary: #ffffff;
+  --text-secondary: #bdbdbd;
+  --text-muted: #777777;
+
+  --accent-primary: #ffffff;
+  --accent-hover: #f2f2f2;
+  --accent-contrast: #000000;
+  --accent-cyan: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.07);
+
+  --status-pass: #ffffff;
+  --status-fail: #ffffff;
+  --status-review: #bdbdbd;
+  --status-muted: #777777;
+
+  --chart-1: #ffffff;
+  --chart-2: #777777;
+  --chart-3: #303030;
+  --chart-grid: #191919;
+
+  --shadow-card: none;
+  --shadow-popover: 0 0 0 1px #303030, 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+
+* {
+  border-color: var(--border-subtle);
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0, "lnum" 1;
+  letter-spacing: -0.005em;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"],
+progress {
+  accent-color: var(--text-primary);
+}
+
+input[type="file"]::file-selector-button {
+  font: inherit;
+  font-weight: 600;
+  margin-right: 0.75rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--text-primary);
+  color: var(--bg-canvas);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.surface-panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+}
+
+/* Former colour gradient, now a solid monochrome mark */
+.brand-gradient {
+  background: var(--text-primary);
+  color: var(--bg-canvas);
+}
+
+/* ---- Status patterns (shape + word + icon; never colour alone) ---- */
+.status-pass {
+  border: 1.5px solid var(--status-pass);
+  color: var(--status-pass);
+  background: transparent;
+}
+.status-fail {
+  border: 1.5px solid var(--status-fail);
+  background: var(--status-fail);
+  color: var(--bg-canvas);
+}
+.status-review {
+  border: 1.5px dashed var(--status-review);
+  color: var(--status-review);
+  background: transparent;
+}
+.status-unknown {
+  border: 1.5px dotted var(--status-muted);
+  color: var(--status-muted);
+  background: transparent;
+}
+.status-na {
+  border: 1px solid var(--border-subtle);
+  color: var(--status-muted);
+  background: transparent;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Drafting-sheet grid used behind the workflow title block */
+.sheet-grid {
+  background-image:
+    linear-gradient(var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-@layer components {
-  .glass-card {
-    @apply rounded-2xl border border-border bg-white/[0.03] backdrop-blur-xl;
-  }
-  .glass-card-hover {
-    @apply glass-card transition-all duration-300 hover:bg-white/[0.06] hover:border-white/20;
-  }
-  .brand-text-gradient {
-    @apply bg-brand-gradient bg-clip-text text-transparent;
-  }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-subtle);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
 }

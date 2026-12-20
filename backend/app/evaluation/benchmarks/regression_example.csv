@@ -1,0 +1,85 @@
+id,y_true,y_pred,unit,pred_unit,group,split
+plan_00:Living Hall,27.293,27.25,sqm,sqm,living,test
+plan_00:Kitchen,31.749,31.071,sqm,sqm,kitchen,test
+plan_00:Corridor,15.264,14.401,sqm,sqm,corridor,test
+plan_00:Bedroom,10.715,10.86,sqm,sqm,bedroom,test
+plan_00:Master Bedroom,23.361,23.339,sqm,sqm,bedroom,test
+plan_00:Bathroom,5.28,5.194,sqm,sqm,bathroom,test
+plan_00:Staircase,7.967,7.97,sqm,sqm,staircase,test
+plan_01:Living Hall,54.779,54.563,sqm,sqm,living,test
+plan_01:Kitchen,63.262,56.473,sqm,sqm,kitchen,test
+plan_01:Corridor,33.726,32.537,sqm,sqm,corridor,test
+plan_01:Bedroom,15.466,15.008,sqm,sqm,bedroom,test
+plan_01:Master Bedroom,104.704,99.967,sqm,sqm,bedroom,test
+plan_01:Bathroom,5.28,4.87,sqm,sqm,bathroom,test
+plan_01:Staircase,10.245,9.872,sqm,sqm,staircase,test
+plan_02:Living Hall,14.454,15.082,sqm,sqm,living,test
+plan_02:Kitchen,15.111,15.795,sqm,sqm,kitchen,test
+plan_02:Corridor,8.424,8.664,sqm,sqm,corridor,test
+plan_02:Bedroom,9.015,9.84,sqm,sqm,bedroom,test
+plan_02:Master Bedroom,12.505,12.113,sqm,sqm,bedroom,test
+plan_02:Bathroom,5.28,5.406,sqm,sqm,bathroom,test
+plan_02:Staircase,5.539,5.737,sqm,sqm,staircase,test
+plan_03:Living Hall,60.329,62.78,sqm,sqm,living,test
+plan_03:Kitchen,57.859,55.997,sqm,sqm,kitchen,test
+plan_03:Corridor,23.115,22.581,sqm,sqm,corridor,test
+plan_03:Bedroom,10.688,10.182,sqm,sqm,bedroom,test
+plan_03:Master Bedroom,79.031,78.444,sqm,sqm,bedroom,test
+plan_03:Bathroom,5.28,5.241,sqm,sqm,bathroom,test
+plan_03:Staircase,6.616,6.682,sqm,sqm,staircase,test
+plan_04:Living Hall,107.251,100.418,sqm,sqm,living,test
+plan_04:Kitchen,104.913,107.564,sqm,sqm,kitchen,test
+plan_04:Corridor,30.444,30.962,sqm,sqm,corridor,test
+plan_04:Bedroom,12.898,13.793,sqm,sqm,bedroom,test
+plan_04:Master Bedroom,210.643,209.572,sqm,sqm,bedroom,test
+plan_04:Bathroom,5.28,5.179,sqm,sqm,bathroom,test
+plan_04:Staircase,13.538,13.243,sqm,sqm,staircase,test
+plan_05:Living Hall,25.056,25.769,sqm,sqm,living,test
+plan_05:Kitchen,24.279,24.879,sqm,sqm,kitchen,test
+plan_05:Corridor,26.895,25.741,sqm,sqm,corridor,test
+plan_05:Bedroom,10.526,10.633,sqm,sqm,bedroom,test
+plan_05:Master Bedroom,23.478,22.93,sqm,sqm,bedroom,test
+plan_05:Bathroom,5.28,5.502,sqm,sqm,bathroom,test
+plan_05:Staircase,2.89,2.988,sqm,sqm,staircase,test
+plan_06:Living Hall,16.768,16.944,sqm,sqm,living,test
+plan_06:Kitchen,17.458,18.005,sqm,sqm,kitchen,test
+plan_06:Corridor,17.004,17.869,sqm,sqm,corridor,test
+plan_06:Bedroom,11.73,11.666,sqm,sqm,bedroom,test
+plan_06:Master Bedroom,9.99,9.968,sqm,sqm,bedroom,test
+plan_06:Bathroom,5.28,5.108,sqm,sqm,bathroom,test
+plan_06:Staircase,4.38,4.151,sqm,sqm,staircase,test
+plan_07:Living Hall,49.28,50.996,sqm,sqm,living,test
+plan_07:Kitchen,36.08,36.05,sqm,sqm,kitchen,test
+plan_07:Corridor,25.22,23.641,sqm,sqm,corridor,test
+plan_07:Bedroom,13.322,12.774,sqm,sqm,bedroom,test
+plan_07:Master Bedroom,74.694,73.687,sqm,sqm,bedroom,test
+plan_07:Bathroom,5.28,5.867,sqm,sqm,bathroom,test
+plan_07:Staircase,5.31,5.351,sqm,sqm,staircase,test
+plan_08:Living Hall,87.825,87.179,sqm,sqm,living,test
+plan_08:Kitchen,91.425,91.001,sqm,sqm,kitchen,test
+plan_08:Corridor,24.378,25.143,sqm,sqm,corridor,test
+plan_08:Bedroom,11.781,11.441,sqm,sqm,bedroom,test
+plan_08:Master Bedroom,210.089,216.316,sqm,sqm,bedroom,test
+plan_08:Bathroom,5.28,5.483,sqm,sqm,bathroom,test
+plan_08:Staircase,13.123,13.056,sqm,sqm,staircase,test
+plan_09:Living Hall,26.42,27.007,sqm,sqm,living,test
+plan_09:Kitchen,27.28,26.997,sqm,sqm,kitchen,test
+plan_09:Corridor,13.0,13.567,sqm,sqm,corridor,test
+plan_09:Bedroom,10.503,10.558,sqm,sqm,bedroom,test
+plan_09:Master Bedroom,16.273,16.588,sqm,sqm,bedroom,test
+plan_09:Bathroom,5.28,5.241,sqm,sqm,bathroom,test
+plan_09:Staircase,8.882,8.807,sqm,sqm,staircase,test
+plan_10:Living Hall,62.849,60.862,sqm,sqm,living,test
+plan_10:Kitchen,51.991,51.908,sqm,sqm,kitchen,test
+plan_10:Corridor,27.555,27.83,sqm,sqm,corridor,test
+plan_10:Bedroom,18.608,18.388,sqm,sqm,bedroom,test
+plan_10:Master Bedroom,65.437,66.775,sqm,sqm,bedroom,test
+plan_10:Bathroom,5.28,5.314,sqm,sqm,bathroom,test
+plan_10:Staircase,9.935,10.269,sqm,sqm,staircase,test
+plan_11:Living Hall,47.872,47.914,sqm,sqm,living,test
+plan_11:Kitchen,43.758,44.242,sqm,sqm,kitchen,test
+plan_11:Corridor,8.428,8.127,sqm,sqm,corridor,test
+plan_11:Bedroom,10.414,10.637,sqm,sqm,bedroom,test
+plan_11:Master Bedroom,26.078,27.512,sqm,sqm,bedroom,test
+plan_11:Bathroom,5.28,5.24,sqm,sqm,bathroom,test
+plan_11:Staircase,15.762,15.766,sqm,sqm,staircase,test

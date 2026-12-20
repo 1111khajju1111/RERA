@@ -1,0 +1,879 @@
+{
+ "name": "Andhra Pradesh rule cases (Building Rules 2017, Tables 5/8/9, Rule 2(172), 57(7)(g))",
+ "task_type": "compliance",
+ "synthetic": true,
+ "notice": "Hand-written cases that test whether the engine applies the encoded AP rules correctly (boundaries, units, applicability, three-valued logic, safety). Expected statuses were written from the rule tables and the RASE semantics before running the engine. They are not drawn from real approved plans and were not reviewed by a licensed architect.",
+ "licence": "Project-internal test data",
+ "records": [
+  {
+   "case_id": "AP01",
+   "rule_code": "AP-HAB-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "dwelling_unit_area_sqm": {
+     "value": 45,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_area_sqm": {
+     "value": 7.5,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_width_m": {
+     "value": 2.1,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "PASS",
+   "note": "Table-5 boundary: exactly 7.5 sq.m and 2.1 m in a dwelling up to 50 sq.m"
+  },
+  {
+   "case_id": "AP02",
+   "rule_code": "AP-HAB-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "dwelling_unit_area_sqm": {
+     "value": 45,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_area_sqm": {
+     "value": 7.2,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_width_m": {
+     "value": 2.3,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "FAIL",
+   "note": "room area below 7.5 sq.m"
+  },
+  {
+   "case_id": "AP03",
+   "rule_code": "AP-HAB-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "dwelling_unit_area_sqm": {
+     "value": 45,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_area_sqm": {
+     "value": 8.0,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_width_m": {
+     "value": 2.0,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "FAIL",
+   "note": "width below 2.1 m although area passes (conjunction)"
+  },
+  {
+   "case_id": "AP04",
+   "rule_code": "AP-HAB-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "dwelling_unit_area_sqm": {
+     "value": 80,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_area_sqm": {
+     "value": 7.0,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_width_m": {
+     "value": 2.0,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NOT APPLICABLE",
+   "note": "dwelling above 50 sq.m: small-dwelling rule does not apply"
+  },
+  {
+   "case_id": "AP05",
+   "rule_code": "AP-HAB-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "min_habitable_room_area_sqm": {
+     "value": 8.0,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_width_m": {
+     "value": 2.2,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NEEDS REVIEW",
+   "note": "dwelling size unknown, so applicability cannot be decided"
+  },
+  {
+   "case_id": "AP06",
+   "rule_code": "AP-HAB-02",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "dwelling_unit_area_sqm": {
+     "value": 120,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_area_sqm": {
+     "value": 9.5,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_width_m": {
+     "value": 2.4,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "PASS",
+   "note": "Table-5 boundary for dwellings above 50 sq.m"
+  },
+  {
+   "case_id": "AP07",
+   "rule_code": "AP-HAB-02",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "dwelling_unit_area_sqm": {
+     "value": 120,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_area_sqm": {
+     "value": 9.0,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_width_m": {
+     "value": 3.0,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "FAIL",
+   "note": "area below 9.5 sq.m"
+  },
+  {
+   "case_id": "AP08",
+   "rule_code": "AP-HAB-02",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "dwelling_unit_area_sqm": {
+     "value": 50,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_area_sqm": {
+     "value": 8.0,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_width_m": {
+     "value": 2.2,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NOT APPLICABLE",
+   "note": "exactly 50 sq.m belongs to the up-to-50 band"
+  },
+  {
+   "case_id": "AP09",
+   "rule_code": "AP-HAB-02",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "dwelling_unit_area_sqm": {
+     "value": 120,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_area_sqm": {
+     "value": 10.0,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NOT DETECTED",
+   "note": "width missing and area passes: cannot conclude PASS"
+  },
+  {
+   "case_id": "AP10",
+   "rule_code": "AP-HAB-02",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "dwelling_unit_area_sqm": {
+     "value": 120,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "min_habitable_room_area_sqm": {
+     "value": 8.0,
+     "unit": "sqm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "FAIL",
+   "note": "area fails, so the rule fails even with width unknown (Kleene AND)"
+  },
+  {
+   "case_id": "AP11",
+   "rule_code": "AP-STAIR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "building_height_m": {
+     "value": 9,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "staircase_width_m": {
+     "value": 1.0,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "PASS",
+   "note": "Table-8 boundary 1.0 m"
+  },
+  {
+   "case_id": "AP12",
+   "rule_code": "AP-STAIR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "building_height_m": {
+     "value": 9,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "staircase_width_m": {
+     "value": 900,
+     "unit": "mm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "FAIL",
+   "note": "900 mm = 0.9 m, unit conversion"
+  },
+  {
+   "case_id": "AP13",
+   "rule_code": "AP-STAIR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "building_height_m": {
+     "value": 9,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "staircase_width_m": {
+     "value": 1.2,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Residential apartments"
+   },
+   "expected_status": "NOT APPLICABLE",
+   "note": "apartments are covered by AP-STAIR-02"
+  },
+  {
+   "case_id": "AP14",
+   "rule_code": "AP-STAIR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "building_height_m": {
+     "value": 21,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "staircase_width_m": {
+     "value": 1.1,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NOT APPLICABLE",
+   "note": "18 m and above is high-rise; individual-residential row does not apply"
+  },
+  {
+   "case_id": "AP15",
+   "rule_code": "AP-STAIR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "staircase_width_m": {
+     "value": 1.1,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NEEDS REVIEW",
+   "note": "height unknown"
+  },
+  {
+   "case_id": "AP16",
+   "rule_code": "AP-STAIR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "building_height_m": {
+     "value": 9,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "staircase_width_m": {
+     "value": 1.1,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {},
+   "expected_status": "NEEDS REVIEW",
+   "note": "occupancy not given"
+  },
+  {
+   "case_id": "AP17",
+   "rule_code": "AP-STAIR-02",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "staircase_width_m": {
+     "value": 1.25,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Residential apartments"
+   },
+   "expected_status": "PASS",
+   "note": "boundary 1.25 m"
+  },
+  {
+   "case_id": "AP18",
+   "rule_code": "AP-STAIR-02",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "staircase_width_m": {
+     "value": 1.2,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Residential apartments"
+   },
+   "expected_status": "FAIL",
+   "note": "below 1.25 m"
+  },
+  {
+   "case_id": "AP19",
+   "rule_code": "AP-STAIR-03",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "staircase_width_m": {
+     "value": 1.4,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Educational"
+   },
+   "expected_status": "FAIL",
+   "note": "educational needs 1.5 m"
+  },
+  {
+   "case_id": "AP20",
+   "rule_code": "AP-STAIR-03",
+   "jurisdiction": "IN-AP",
+   "parameters": {},
+   "context": {
+    "occupancy_type": "Educational"
+   },
+   "expected_status": "NOT DETECTED",
+   "note": "no staircase measured"
+  },
+  {
+   "case_id": "AP21",
+   "rule_code": "AP-CORR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "corridor_width_m": {
+     "value": 1.0,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "PASS",
+   "note": "Table-9 boundary 1.0 m"
+  },
+  {
+   "case_id": "AP22",
+   "rule_code": "AP-CORR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "corridor_width_m": {
+     "value": 0.9,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "FAIL",
+   "note": "below 1.0 m"
+  },
+  {
+   "case_id": "AP23",
+   "rule_code": "AP-CORR-02",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "corridor_width_m": {
+     "value": 1.3,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Residential apartments"
+   },
+   "expected_status": "PASS",
+   "note": "above 1.25 m"
+  },
+  {
+   "case_id": "AP24",
+   "rule_code": "AP-CORR-02",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "corridor_width_m": {
+     "value": 120,
+     "unit": "cm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Residential apartments"
+   },
+   "expected_status": "FAIL",
+   "note": "120 cm = 1.2 m"
+  },
+  {
+   "case_id": "AP25",
+   "rule_code": "AP-CORR-03",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "corridor_width_m": {
+     "value": 1.5,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Educational"
+   },
+   "expected_status": "PASS",
+   "note": "selection: educational, boundary 1.5 m"
+  },
+  {
+   "case_id": "AP26",
+   "rule_code": "AP-CORR-03",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "corridor_width_m": {
+     "value": 1.4,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Commercial"
+   },
+   "expected_status": "FAIL",
+   "note": "selection: commercial"
+  },
+  {
+   "case_id": "AP27",
+   "rule_code": "AP-CORR-03",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "corridor_width_m": {
+     "value": 1.0,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NOT APPLICABLE",
+   "note": "none of the selection occupancies match"
+  },
+  {
+   "case_id": "AP28",
+   "rule_code": "AP-STAIR-GEOM-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "stair_tread_cm": {
+     "value": 25,
+     "unit": "cm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "stair_riser_cm": {
+     "value": 17.5,
+     "unit": "cm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "PASS",
+   "note": "both boundaries"
+  },
+  {
+   "case_id": "AP29",
+   "rule_code": "AP-STAIR-GEOM-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "stair_tread_cm": {
+     "value": 28,
+     "unit": "cm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "stair_riser_cm": {
+     "value": 19,
+     "unit": "cm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "FAIL",
+   "note": "riser above 17.5 cm"
+  },
+  {
+   "case_id": "AP30",
+   "rule_code": "AP-STAIR-GEOM-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "stair_tread_cm": {
+     "value": 0.24,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "stair_riser_cm": {
+     "value": 150,
+     "unit": "mm",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "FAIL",
+   "note": "tread 24 cm given in metres"
+  },
+  {
+   "case_id": "AP31",
+   "rule_code": "AP-RWH-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "building_height_m": {
+     "value": 9,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "rain_water_harvesting_provided": {
+     "value": true,
+     "unit": "bool",
+     "confidence": 1.0,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "PASS",
+   "note": "evidence supplied"
+  },
+  {
+   "case_id": "AP32",
+   "rule_code": "AP-RWH-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "building_height_m": {
+     "value": 9,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "rain_water_harvesting_provided": {
+     "value": false,
+     "unit": "bool",
+     "confidence": 1.0,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "FAIL",
+   "note": "declared not provided"
+  },
+  {
+   "case_id": "AP33",
+   "rule_code": "AP-RWH-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "building_height_m": {
+     "value": 9,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NOT DETECTED",
+   "note": "drawing cannot prove a document requirement"
+  },
+  {
+   "case_id": "AP34",
+   "rule_code": "AP-RWH-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "building_height_m": {
+     "value": 24,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": false
+    },
+    "rain_water_harvesting_provided": {
+     "value": false,
+     "unit": "bool",
+     "confidence": 1.0,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NOT APPLICABLE",
+   "note": "high-rise rows are not encoded in this rule"
+  },
+  {
+   "case_id": "AP35",
+   "rule_code": "AP-CORR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "corridor_width_m": {
+     "value": 1.2,
+     "unit": "m",
+     "confidence": 0.4,
+     "is_verified": false,
+     "conflict": false
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NEEDS REVIEW",
+   "note": "low-confidence measurement (<0.55) must not pass automatically"
+  },
+  {
+   "case_id": "AP36",
+   "rule_code": "AP-CORR-01",
+   "jurisdiction": "IN-AP",
+   "parameters": {
+    "corridor_width_m": {
+     "value": 1.2,
+     "unit": "m",
+     "confidence": 0.9,
+     "is_verified": false,
+     "conflict": true
+    }
+   },
+   "context": {
+    "occupancy_type": "Individual residential"
+   },
+   "expected_status": "NEEDS REVIEW",
+   "note": "conflicting measurements"
+  }
+ ]
+}
