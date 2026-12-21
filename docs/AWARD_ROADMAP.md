@@ -61,7 +61,8 @@ Even eight people give you a real result table and quotes for the presentation.
 1. **Problem (30 s):** "A town-planning officer checks every plan by hand against hundreds of clauses. Errors and delays are common."
 2. **Create a project (45 s):** choose Andhra Pradesh, Guntur, individual residential. Point out the coverage note that
    says the rules are not yet verified: the system is honest about what it knows.
-3. **Run the check (60 s):** load the sample, supply the height and dwelling area, run. Open **Why this result?** on
+3. **Run the check (60 s):** upload the sample DXF on **Drawings** (keep it ready in a folder), supply the height and
+   dwelling area, run. The audit guide on the right shows each step. Open **Why this result?** on
    AP-CORR-01: "Applies because it is an individual residence. Requires 1.0 m. Measured 0.9 m. Fails. Source: Table-9."
 4. **Safety (30 s):** show a NOT DETECTED finding: "If we cannot measure something, we never say PASS."
 5. **Rule Studio (60 s):** paste a new clause, convert it, fix one value, test it, show the trace, explain admin approval.
@@ -69,7 +70,7 @@ Even eight people give you a real result table and quotes for the presentation.
    is the base paper's progressive active learning without fine-tuning ([BASE_PAPER_ALIGNMENT.md](BASE_PAPER_ALIGNMENT.md)).
    Then open **Rule Register**: show a rule beside its official text and the checklist, and say "no rule is marked
    verified until a named reviewer confirms it against the gazette; today none is, and the screen says so".
-6. **Evidence (60 s):** the results table (E1–E3, the user study) and the paper.
+6. **Evidence (60 s):** the results table (E1–E4 with 95% intervals, the user study) and the paper.
 7. **Close (15 s):** "We continued the base paper's future work: from reading rules to checking buildings, explainably."
 
 ## Questions to prepare for

@@ -3,16 +3,13 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Search, FileText, Upload } from "lucide-react";
+import { Search, FileText, Upload, BookOpen } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { EngineControlsPanel } from "@/components/EngineControlsPanel";
-import { Badge, Button, Card, Input, PageHeader } from "@/components/ui/primitives";
-import { useActiveProject } from "@/hooks/useActiveProject";
+import { Badge, Button, Card, CardHeader, Field, Input, PageHeader, SegmentedControl, cn } from "@/components/ui/primitives";
+import { humanize } from "@/lib/format";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/stores/useAppStore";
-import { useQueryClient } from "@tanstack/react-query";
 import { CoverageTable } from "@/components/CoverageTable";
-import type { Project, ProjectSettings } from "@/types";
 
 interface RegulationItem {
   id: string;
@@ -47,9 +44,8 @@ interface RagResult {
 
 export default function RegulationsPage() {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const { _hasHydrated, token, user, pushToast } = useAppStore();
-  const { activeProject } = useActiveProject();
+  const [tab, setTab] = useState<"search" | "library" | "coverage" | "ingest">("search");
   const [query, setQuery] = useState("");
   const [searchRes, setSearchRes] = useState<RagResult | null>(null);
   const [searching, setSearching] = useState(false);
@@ -138,182 +134,183 @@ export default function RegulationsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="flex flex-col gap-8">
         <PageHeader
-          title="Regulations & RAG Knowledge Base"
-          subtitle="Regulation documents and rules, with their source, clause, page and verification status"
+          title="Regulations & RAG"
+          icon={<BookOpen />}
+          subtitle="Search the regulation library, read the exact clause behind each rule, and see which places have verified rules."
+          actions={
+            <SegmentedControl
+              ariaLabel="Regulations sections"
+              value={tab}
+              onChange={setTab}
+              options={[
+                { value: "search", label: "Search", testId: "tab-search" },
+                { value: "library", label: "Library", testId: "tab-library" },
+                { value: "coverage", label: "Coverage", testId: "tab-coverage" },
+                { value: "ingest", label: "Add document", testId: "tab-ingest" },
+              ]}
+            />
+          }
         />
 
-        <CoverageTable />
-
-        {activeProject?.settings && (
-          <EngineControlsPanel
-            projectId={activeProject.id}
-            settings={activeProject.settings}
-            onUpdated={(next: ProjectSettings) =>
-              queryClient.setQueryData<Project[]>(["projects-all"], (old) =>
-                old
-                  ? old.map((p) =>
-                      p.id === next.project_id ? { ...p, settings: next } : p
-                    )
-                  : old
-              )
-            }
-            compact
-          />
-        )}
-
-        {/* Semantic Clause Search */}
-        <Card>
-          <form onSubmit={handleSemanticSearch} className="flex gap-2">
-            <Input
-              placeholder="Semantic regulatory search (e.g. 'front setback 9m road' or 'Section 14 sanctioned plan')"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            <Button type="submit" disabled={searching}>
-              <Search className="h-4 w-4" />
-              {searching ? "Searching..." : "Retrieve Clauses"}
-            </Button>
-          </form>
-
-          {searchRes && (
-            <div className="mt-4 space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <Badge variant={searchRes.evidence_found ? "pass" : "unknown"}>
-                  {searchRes.message}
-                </Badge>
-                {searchRes.embedding_model && (
-                  <span className="text-[var(--text-secondary)]">
-                    Model: {searchRes.embedding_model} • pgvector:{" "}
-                    {searchRes.pgvector_active ? "active" : "JSONB fallback"}
-                  </span>
-                )}
+        {tab === "search" && (
+          <div className="flex flex-col gap-6">
+            <form onSubmit={handleSemanticSearch} className="surface-card flex flex-col gap-3 p-3 @xl:flex-row @xl:items-center sm:p-3.5">
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[var(--text-muted)]" />
+                <input
+                  aria-label="Search regulations"
+                  placeholder="Ask the regulations, e.g. front setback for a 9 m road"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  className="h-12 w-full rounded-full bg-[var(--bg-panel)] pl-12 pr-4 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-[3px] focus:ring-[var(--accent-ring)]"
+                />
               </div>
+              <Button type="submit" size="lg" loading={searching} disabled={!query.trim()}>
+                {searching ? "Searching..." : "Retrieve Clauses"}
+              </Button>
+            </form>
 
-              {searchRes.results.map((r) => (
-                <div key={r.chunk_id} className="surface-panel p-3.5 text-xs">
-                  <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-[var(--accent-primary)]">
-                      {r.regulation_title}
-                    </span>
-                    <div className="flex gap-2">
-                      {r.clause_ref && <Badge variant="info">{r.clause_ref}</Badge>}
-                      {r.page_number && (
-                        <Badge variant="neutral">Page {r.page_number}</Badge>
-                      )}
-                      <Badge variant="pass">
-                        Score {(r.similarity_score * 100).toFixed(0)}%
-                      </Badge>
-                    </div>
-                  </div>
-                  <p className="whitespace-pre-wrap text-[var(--text-primary)]">
-                    {r.content}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-
-        {/* Document Library + Chunk Preview */}
-        <div className="grid gap-6 lg:grid-cols-12">
-          <Card className="lg:col-span-5">
-            <h2 className="mb-3 text-sm font-semibold">
-              Indexed Regulatory Documents ({regs?.length ?? 0})
-            </h2>
-            <div className="space-y-2">
-              {regs?.map((reg) => (
-                <button
-                  key={reg.id}
-                  onClick={() => setSelectedRegId(reg.id)}
-                  className="surface-panel w-full p-3 text-left transition hover:border-[var(--accent-primary)]"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 font-medium text-xs">
-                      <FileText className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                      {reg.title}
-                    </div>
-                    <Badge variant="pass">{reg.verification_status}</Badge>
-                  </div>
-                  <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                    {reg.authority} • {reg.jurisdiction} • {reg.chunk_count}{" "}
-                    chunks
-                  </div>
-                </button>
-              ))}
-            </div>
-          </Card>
-
-          <Card className="lg:col-span-7">
-            <h2 className="mb-3 text-sm font-semibold">
-              Document Clauses &amp; Provenance Preview
-            </h2>
-            {!chunksData ? (
-              <p className="text-xs text-[var(--text-secondary)]">
-                Select a regulatory document on the left to inspect its chunked
-                clauses and page metadata.
-              </p>
-            ) : (
-              <div className="max-h-96 space-y-2.5 overflow-y-auto pr-1">
-                {chunksData.chunks.map((c) => (
-                  <div key={c.id} className="surface-panel p-3 text-xs">
-                    <div className="mb-1 flex items-center gap-2 text-[11px] text-[var(--accent-primary)]">
-                      <span>Chunk #{c.chunk_index + 1}</span>
-                      {c.clause_ref && <span>• {c.clause_ref}</span>}
-                      {c.page_number && <span>• Page {c.page_number}</span>}
-                    </div>
-                    <p className="whitespace-pre-wrap text-[var(--text-primary)]">
-                      {c.content}
-                    </p>
-                  </div>
+            {!searchRes ? (
+              <div className="flex flex-wrap gap-2">
+                {["Section 14 sanctioned plan", "minimum corridor width residential", "parking requirement per dwelling", "staircase width"].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setQuery(s)}
+                    className="cursor-pointer rounded-full bg-[var(--fill-secondary)] px-3.5 py-1.5 text-[13px] text-[var(--text-secondary)] hover:bg-[var(--fill-secondary-hover)] hover:text-[var(--text-primary)]"
+                  >
+                    {s}
+                  </button>
                 ))}
               </div>
+            ) : (
+              <section className="flex flex-col gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Badge variant={searchRes.evidence_found ? "pass" : "unknown"}>{searchRes.message}</Badge>
+                  {searchRes.embedding_model && (
+                    <span className="text-xs text-[var(--text-muted)]">
+                      {searchRes.embedding_model} · {searchRes.pgvector_active ? "pgvector" : "JSONB fallback"}
+                    </span>
+                  )}
+                </div>
+                {searchRes.results.map((r) => (
+                  <article key={r.chunk_id} className="surface-card p-5 sm:p-6">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-[15px] font-semibold tracking-[-0.015em]">{r.regulation_title}</h3>
+                        <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                          {r.authority} · {r.jurisdiction}
+                          {r.clause_ref ? ` · ${r.clause_ref}` : ""}
+                          {r.page_number ? ` · page ${r.page_number}` : ""}
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[var(--accent-primary)]">
+                        {(r.similarity_score * 100).toFixed(0)}% match
+                      </span>
+                    </div>
+                    <p className="mt-3 whitespace-pre-wrap border-l-2 border-[var(--border-strong)] pl-4 text-[14px] leading-6 text-[var(--text-primary)]">
+                      {r.content}
+                    </p>
+                  </article>
+                ))}
+              </section>
             )}
-          </Card>
-        </div>
-
-        {/* Admin Document Upload */}
-        <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold">
-              Ingest New Regulatory Document (Admin Only)
-            </h2>
-            <Badge variant={user?.is_admin ? "pass" : "neutral"}>
-              {user?.is_admin ? "Admin Authorized" : "Read-Only (Non-Admin)"}
-            </Badge>
           </div>
-          <form
-            onSubmit={handleAdminUpload}
-            className="grid gap-3 md:grid-cols-4"
-          >
-            <Input
-              placeholder="Document Title"
-              value={regTitle}
-              onChange={(e) => setRegTitle(e.target.value)}
+        )}
+
+        {tab === "library" && (
+          <div className="grid items-start gap-6 @4xl:grid-cols-12">
+            <Card padding="none" className="overflow-hidden @4xl:col-span-5">
+              <div className="px-6 pt-6">
+                <CardHeader title="Documents" description={`${regs?.length ?? 0} indexed`} className="mb-3" />
+              </div>
+              <ul className="max-h-[560px] divide-y divide-[var(--border-subtle)] overflow-y-auto border-t border-[var(--border-subtle)]">
+                {regs?.map((reg) => (
+                  <li key={reg.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedRegId(reg.id)}
+                      aria-pressed={selectedRegId === reg.id}
+                      className={cn(
+                        "flex w-full cursor-pointer items-start gap-3 px-6 py-4 text-left transition-colors hover:bg-[var(--bg-hover)]",
+                        selectedRegId === reg.id && "bg-[var(--accent-soft)] hover:bg-[var(--accent-soft)]"
+                      )}
+                    >
+                      <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-[13.5px] font-medium leading-5">{reg.title}</span>
+                        <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                          {reg.authority} · {reg.jurisdiction} · {reg.chunk_count} clauses
+                        </span>
+                      </span>
+                      <Badge variant={reg.verification_status === "VERIFIED" ? "pass" : "review"}>{humanize(reg.verification_status)}</Badge>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+
+            <Card className="@4xl:col-span-7">
+              <CardHeader
+                title={chunksData?.regulation.title ?? "Clauses"}
+                description={chunksData ? `${chunksData.chunks.length} clauses with page references` : "Select a document to read its clauses."}
+              />
+              {!chunksData ? (
+                <div className="rounded-[12px] bg-[var(--bg-panel)] px-5 py-12 text-center text-[13px] text-[var(--text-secondary)]">
+                  Choose a document on the left.
+                </div>
+              ) : (
+                <ol className="max-h-[520px] space-y-3 overflow-y-auto pr-1">
+                  {chunksData.chunks.map((c) => (
+                    <li key={c.id} className="rounded-[12px] bg-[var(--bg-panel)] p-4">
+                      <p className="text-xs font-medium text-[var(--text-muted)]">
+                        Clause {c.chunk_index + 1}
+                        {c.clause_ref ? ` · ${c.clause_ref}` : ""}
+                        {c.page_number ? ` · page ${c.page_number}` : ""}
+                      </p>
+                      <p className="mt-1.5 whitespace-pre-wrap text-[13.5px] leading-6">{c.content}</p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Card>
+          </div>
+        )}
+
+        {tab === "coverage" && <CoverageTable />}
+
+        {tab === "ingest" && (
+          <Card className="max-w-3xl">
+            <CardHeader
+              icon={<Upload />}
+              title="Add a regulation document"
+              description="The document is split into clauses and indexed for retrieval. Only administrators can add documents."
+              actions={<Badge variant={user?.is_admin ? "pass" : "neutral"}>{user?.is_admin ? "Admin Authorized" : "Read-Only (Non-Admin)"}</Badge>}
             />
-            <Input
-              placeholder="Issuing Authority"
-              value={regAuth}
-              onChange={(e) => setRegAuth(e.target.value)}
-            />
-            <Input
-              placeholder="Jurisdiction"
-              value={regJurisdiction}
-              onChange={(e) => setRegJurisdiction(e.target.value)}
-            />
-            <input
-              type="file"
-              accept=".pdf,.docx,.txt,.md"
-              onChange={(e) => setRegFile(e.target.files?.[0] || null)}
-              className="text-xs"
-            />
-            <Button type="submit" disabled={!user?.is_admin}>
-              <Upload className="h-4 w-4" />
-              Ingest Document
-            </Button>
-          </form>
-        </Card>
+            <form onSubmit={handleAdminUpload} className="grid gap-5 @xl:grid-cols-2">
+              <Field label="Document title" htmlFor="rg-title" required>
+                <Input id="rg-title" placeholder="Document Title" value={regTitle} onChange={(e) => setRegTitle(e.target.value)} />
+              </Field>
+              <Field label="Issuing authority" htmlFor="rg-auth" required>
+                <Input id="rg-auth" placeholder="Issuing Authority" value={regAuth} onChange={(e) => setRegAuth(e.target.value)} />
+              </Field>
+              <Field label="Jurisdiction" htmlFor="rg-jur">
+                <Input id="rg-jur" placeholder="Jurisdiction" value={regJurisdiction} onChange={(e) => setRegJurisdiction(e.target.value)} />
+              </Field>
+              <Field label="File" htmlFor="rg-file" description="PDF, DOCX, TXT or Markdown" required>
+                <input id="rg-file" type="file" accept=".pdf,.docx,.txt,.md" onChange={(e) => setRegFile(e.target.files?.[0] || null)} className="text-[13px]" />
+              </Field>
+              <div className="@xl:col-span-2">
+                <Button type="submit" disabled={!user?.is_admin || !regFile || !regTitle || !regAuth}>
+                  <Upload className="h-4 w-4" />
+                  Ingest Document
+                </Button>
+              </div>
+            </form>
+          </Card>
+        )}
       </div>
     </AppShell>
   );

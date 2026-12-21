@@ -7,7 +7,7 @@ import { Download, FileText, FlaskConical, Plus, Trash2, Wand2 } from "lucide-re
 import { AppShell } from "@/components/AppShell";
 import { apiFetch, downloadProtectedFile } from "@/lib/api";
 import { useAppStore } from "@/stores/useAppStore";
-import { Badge, Button, Card, EmptyState, Input, PageHeader, Select, StatusBadge, cn } from "@/components/ui/primitives";
+import { Badge, Button, Card, CardHeader, EmptyState, Input, PageHeader, SegmentedControl, Select, StatusBadge, Textarea, cn } from "@/components/ui/primitives";
 import { useJurisdictions } from "@/components/JurisdictionSelector";
 import { DecisionTrace, type TraceEntry } from "@/components/DecisionTrace";
 import { ConfidenceBadge, ConfidencePanel, LearningLoopPanel } from "@/features/rule-studio/LearningLoopPanel";
@@ -89,26 +89,28 @@ export default function RuleStudioPage() {
 
   return (
     <AppShell>
-      <div className="space-y-8">
+      <div className="flex flex-col gap-8">
         <PageHeader
           title="Rule Studio"
+          icon={<Wand2 />}
           subtitle="Turn regulation text into rules the checker can run. Every rule is reviewed by a person before it can be used, and starts as 'not yet verified'."
         />
 
-        <Card className="space-y-4">
-          <div>
-            <h2 className="text-base font-semibold">1. Paste regulation text</h2>
-            <p className="text-sm text-[var(--text-secondary)]">One or more sentences from an official document. Each sentence with “shall”, “minimum” or similar becomes one draft.</p>
-          </div>
-          <textarea
+        <Card className="flex flex-col gap-5">
+          <CardHeader
+            className="mb-0"
+            title="1. Paste regulation text"
+            description="One or more sentences from an official document. Each sentence with “shall”, “minimum” or similar becomes one draft."
+          />
+          <Textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={5}
             data-testid="studio-text"
             placeholder="For example: In educational buildings the corridor shall not be less than 1.50 m wide."
-            className="w-full rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-sm placeholder:text-[var(--text-muted)]"
+            className="text-[14px]"
           />
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-5">
             <Input placeholder="Source document" value={src.source_document} onChange={(e) => setSrc({ ...src, source_document: e.target.value })} aria-label="Source document" />
             <Input placeholder="Clause / table" value={src.clause_ref} onChange={(e) => setSrc({ ...src, clause_ref: e.target.value })} aria-label="Clause reference" />
             <Input placeholder="Page" inputMode="numeric" value={src.page_number} onChange={(e) => setSrc({ ...src, page_number: e.target.value.replace(/\D/g, "") })} aria-label="Page number" />
@@ -118,16 +120,16 @@ export default function RuleStudioPage() {
               {(jur?.items || []).map((j) => <option key={j.code} value={j.code}>{j.name}</option>)}
             </Select>
           </div>
-          <fieldset className="flex flex-wrap gap-2" aria-label="Converter">
+          <fieldset className="flex flex-col gap-3 @2xl:flex-row" aria-label="Converter">
             {(["heuristic", "llm"] as const).map((x) => {
               const info = status.data?.extractors[x];
               const disabled = x === "llm" && !info?.available;
               return (
-                <label key={x} className={cn("flex cursor-pointer items-start gap-2 rounded-[4px] border p-3 text-sm",
-                  extractor === x ? "border-[var(--text-primary)]" : "border-[var(--border-subtle)]", disabled && "cursor-not-allowed opacity-60")}>
-                  <input type="radio" className="mt-1 accent-current" checked={extractor === x} disabled={disabled} onChange={() => setExtractor(x)} />
+                <label key={x} className={cn("flex flex-1 cursor-pointer items-start gap-3 rounded-[14px] border p-4 text-sm transition-colors @2xl:max-w-sm",
+                  extractor === x ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]" : "border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]", disabled && "cursor-not-allowed opacity-60")}>
+                  <input type="radio" className="mt-1" checked={extractor === x} disabled={disabled} onChange={() => setExtractor(x)} />
                   <span>
-                    <b>{x === "heuristic" ? "Rule-based converter" : `AI converter${info?.model ? ` (${info.model})` : ""}`}</b>
+                    <b className="font-medium">{x === "heuristic" ? "Rule-based converter" : `AI converter${info?.model ? ` (${info.model})` : ""}`}</b>
                     <span className="block max-w-sm text-xs text-[var(--text-muted)]">{disabled ? `Not available: ${info?.reason}` : info?.description}</span>
                   </span>
                 </label>
@@ -135,9 +137,9 @@ export default function RuleStudioPage() {
             })}
           </fieldset>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-              <input type="checkbox" className="accent-current" checked={useStructure} onChange={(e) => setUseStructure(e.target.checked)} data-testid="studio-structure" />
-              Detect rule numbers, sub-clauses and tables (fills the clause reference for each draft)
+            <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[var(--text-secondary)]">
+              <input type="checkbox" className="h-4 w-4 accent-[var(--accent-primary)]" checked={useStructure} onChange={(e) => setUseStructure(e.target.checked)} data-testid="studio-structure" />
+              Detect rule numbers, sub-clauses and tables (fills the clause reference of each draft)
             </label>
             <Button onClick={extract} disabled={busy || text.trim().length < 10} data-testid="studio-extract">
               <Wand2 className="h-4 w-4" />
@@ -146,16 +148,20 @@ export default function RuleStudioPage() {
           </div>
         </Card>
 
-        <section className="grid gap-6 lg:grid-cols-[300px_1fr]" aria-label="Drafts">
-          <div className="space-y-2">
-            <div className="flex items-end justify-between gap-2">
-              <h2 className="text-base font-semibold">2. Review drafts</h2>
-              <Select value={order} onChange={(e) => setOrder(e.target.value as typeof order)} aria-label="Review order" className="py-1 text-xs" data-testid="review-order">
-                <option value="low_first">Least sure first</option>
-                <option value="high_first">Most sure first</option>
-                <option value="newest">Newest first</option>
-              </Select>
-            </div>
+        <section className="grid gap-6 @4xl:grid-cols-[300px_1fr]" aria-label="Drafts">
+          <div className="flex flex-col gap-3">
+            <h2 className="text-[19px] font-semibold tracking-[-0.022em]">2. Review drafts</h2>
+            <SegmentedControl
+              size="sm"
+              ariaLabel="Review order"
+              value={order}
+              onChange={setOrder}
+              options={[
+                { value: "low_first", label: "Least sure", testId: "order-low" },
+                { value: "high_first", label: "Most sure", testId: "order-high" },
+                { value: "newest", label: "Newest", testId: "order-new" },
+              ]}
+            />
             <p className="text-xs text-[var(--text-muted)]">Reviewing the least sure drafts first teaches the converter fastest (experiment E4).</p>
             {!drafts.data?.length ? (
               <p className="text-sm text-[var(--text-muted)]">Drafts you create appear here.</p>
@@ -164,9 +170,9 @@ export default function RuleStudioPage() {
                 {drafts.data.map((d) => (
                   <li key={d.id}>
                     <button onClick={() => setSelectedId(d.id)}
-                      className={cn("w-full rounded-[4px] border px-3 py-2 text-left text-sm", selected?.id === d.id ? "border-[var(--text-primary)] bg-[var(--bg-panel)]" : "border-[var(--border-subtle)] hover:bg-[var(--bg-panel)]")}>
+                      className={cn("w-full cursor-pointer rounded-[12px] px-3.5 py-3 text-left text-[13.5px] leading-5 transition-colors", selected?.id === d.id ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--bg-hover)]")}>
                       <span className="line-clamp-2">{d.source_text}</span>
-                      <span className="mt-1 flex flex-wrap gap-1.5">
+                      <span className="mt-2 flex flex-wrap gap-1.5">
                         <Badge variant={d.status === "APPROVED" ? "pass" : d.status === "REJECTED" ? "na" : "review"}>{d.status === "DRAFT" ? "To review" : d.status === "APPROVED" ? "Approved" : "Rejected"}</Badge>
                         {d.status === "DRAFT" && <ConfidenceBadge score={d.confidence} pool={d.confidence_pool} />}
                         {d.validation_errors.length > 0 && d.status === "DRAFT" && <Badge variant="unknown">{d.validation_errors.length} note{d.validation_errors.length > 1 ? "s" : ""}</Badge>}
@@ -248,13 +254,13 @@ function DraftEditor({ draft, status, onChanged }: { draft: Draft; status?: Stat
   };
 
   return (
-    <Card className="space-y-5" data-testid="draft-editor">
+    <Card className="flex flex-col gap-6" data-testid="draft-editor">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs text-[var(--text-muted)]">Source text · {draft.extractor} · {draft.source_document || "no source document"} {draft.clause_ref || ""}</p>
-          <blockquote className="mt-1 border-l-2 border-[var(--text-primary)] pl-3 text-sm">{draft.source_text}</blockquote>
+          <blockquote className="mt-2 border-l-2 border-[var(--accent-primary)] pl-4 text-[15px] leading-6">{draft.source_text}</blockquote>
         </div>
-        <Button size="sm" variant="outline" onClick={() => downloadProtectedFile(`/api/rule-studio/drafts/${draft.id}/export`, `rase_${draft.id.slice(0, 8)}.yaml`)}>
+        <Button size="sm" variant="secondary" onClick={() => downloadProtectedFile(`/api/rule-studio/drafts/${draft.id}/export`, `rase_${draft.id.slice(0, 8)}.yaml`)}>
           <Download className="h-3.5 w-3.5" /> YAML
         </Button>
       </div>
@@ -263,7 +269,7 @@ function DraftEditor({ draft, status, onChanged }: { draft: Draft; status?: Stat
         round={draft.learning_round} examplesUsed={draft.examples_used} edited={draft.edited_by_expert} />
 
       {draft.validation_errors.length > 0 && (
-        <ul className="status-review list-disc space-y-0.5 rounded-[4px] py-2 pl-8 pr-3 text-xs">
+        <ul className="status-review list-disc space-y-0.5 rounded-[12px] py-3 pl-8 pr-4 text-[13px]">
           {draft.validation_errors.map((e) => <li key={e}>{e}</li>)}
         </ul>
       )}
@@ -272,17 +278,17 @@ function DraftEditor({ draft, status, onChanged }: { draft: Draft; status?: Stat
         <div key={k.key}>
           <div className="mb-1 flex items-end justify-between gap-2">
             <div>
-              <h3 className="text-sm font-semibold">{k.title}</h3>
+              <h3 className="text-[14px] font-semibold">{k.title}</h3>
               <p className="text-xs text-[var(--text-muted)]">{k.help}</p>
             </div>
             {editable && <Button size="sm" variant="ghost" onClick={() => add(k.key)}><Plus className="h-3.5 w-3.5" /> Add</Button>}
           </div>
           {rase[k.key].length === 0 ? (
-            <p className="rounded-[4px] border border-dashed border-[var(--border-subtle)] px-3 py-2 text-xs text-[var(--text-muted)]">None</p>
+            <p className="rounded-[10px] bg-[var(--bg-panel)] px-3.5 py-2.5 text-xs text-[var(--text-muted)]">None</p>
           ) : (
             <div className="space-y-1.5">
               {rase[k.key].map((c, i) => (
-                <div key={i} className="grid grid-cols-2 gap-1.5 sm:grid-cols-[52px_1.6fr_92px_1fr_76px_32px]">
+                <div key={i} className="grid grid-cols-2 gap-1.5 @xl:grid-cols-[52px_1.6fr_92px_1fr_76px_32px]">
                   <span className="self-center text-xs font-semibold text-[var(--text-muted)]">{c.id}</span>
                   <Select disabled={!editable} value={c.param} onChange={(e) => update(k.key, i, { param: e.target.value })} aria-label="Quantity">
                     <option value="">Choose quantity…</option>
@@ -309,7 +315,7 @@ function DraftEditor({ draft, status, onChanged }: { draft: Draft; status?: Stat
                     {UNITS.map((u) => <option key={u} value={u}>{u || "—"}</option>)}
                   </Select>
                   {editable ? (
-                    <button onClick={() => remove(k.key, i)} aria-label={`Remove ${c.id}`} className="flex items-center justify-center rounded-[4px] text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                    <button onClick={() => remove(k.key, i)} aria-label={`Remove ${c.id}`} className="flex cursor-pointer items-center justify-center rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-hover)] hover:text-[var(--status-fail)]">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   ) : <span />}
@@ -326,10 +332,10 @@ function DraftEditor({ draft, status, onChanged }: { draft: Draft; status?: Stat
         </div>
       )}
 
-      <div className="rounded-[6px] border border-[var(--border-subtle)] p-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold"><FlaskConical className="h-4 w-4" /> Try it</h3>
+      <div className="rounded-[16px] bg-[var(--bg-panel)] p-5">
+        <h3 className="flex items-center gap-2 text-[15px] font-semibold"><FlaskConical className="h-4 w-4 text-[var(--accent-primary)]" /> Try it</h3>
         <p className="mb-3 text-xs text-[var(--text-muted)]">Enter example values to see how the rule decides. Nothing is saved.</p>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 @xl:grid-cols-3">
           {params.map((p) => (
             <label key={p} className="text-xs">
               <span className="mb-1 block text-[var(--text-secondary)]">{p}</span>
@@ -347,7 +353,7 @@ function DraftEditor({ draft, status, onChanged }: { draft: Draft; status?: Stat
           )}
         </div>
         <div className="mt-3 flex items-center gap-3">
-          <Button size="sm" variant="outline" onClick={runTest} disabled={dirty} title={dirty ? "Save changes first" : undefined}>Run test</Button>
+          <Button size="sm" variant="secondary" onClick={runTest} disabled={dirty} title={dirty ? "Save changes first" : undefined}>Run test</Button>
           {testRes && <StatusBadge status={testRes.status} size="md" />}
         </div>
         {testRes && (
@@ -359,12 +365,12 @@ function DraftEditor({ draft, status, onChanged }: { draft: Draft; status?: Stat
       </div>
 
       {editable && (
-        <div className="space-y-3 rounded-[6px] border border-[var(--text-primary)] p-4">
-          <h3 className="text-sm font-semibold">3. Decide</h3>
+        <div className="space-y-3 rounded-[16px] border border-[var(--border-subtle)] p-5">
+          <h3 className="text-[15px] font-semibold">3. Decide</h3>
           {status?.is_admin ? (
             <>
               <p className="text-xs text-[var(--text-muted)]">Approving adds this rule to the checker as “not yet verified”. Someone still has to confirm it against the official document.</p>
-              <div className="grid gap-2 sm:grid-cols-4">
+              <div className="grid gap-2 @xl:grid-cols-4">
                 <Input placeholder="Rule code, e.g. AP-CORR-04" value={appr.rule_code} onChange={(e) => setAppr({ ...appr, rule_code: e.target.value })} aria-label="Rule code" />
                 <Input placeholder="Rule name" value={appr.name} onChange={(e) => setAppr({ ...appr, name: e.target.value })} aria-label="Rule name" />
                 <Input placeholder="Category" value={appr.category} onChange={(e) => setAppr({ ...appr, category: e.target.value })} aria-label="Category" />

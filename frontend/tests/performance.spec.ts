@@ -81,12 +81,12 @@ test("measure animation and interaction performance", async ({ page }, info) => 
     await page.keyboard.press("Escape");
   }));
 
-  await page.goto("/");
-  await page.getByRole("button", { name: "Guided Sample Demo" }).click();
-  await page.waitForURL(/\/projects\/.+/, { timeout: 30_000 });
+  await page.goto("/drawings");
+  await page.getByTestId("drawing-file-input").setInputFiles(path.resolve(__dirname, "../../sample-data/sample_noncompliant_residence.dxf"));
+  await page.getByText("sample_noncompliant_residence.dxf").first().waitFor({ timeout: 30_000 });
   results.push(await measure(page, "loading indicators: run compliance audit", async () => {
-    await page.getByRole("button", { name: "Compliance Audit" }).first().click();
-    await page.getByRole("button", { name: /Run Compliance Audit/ }).click();
+    await page.goto("/compliance");
+    await page.getByRole("button", { name: /Run Compliance Audit/ }).first().click();
     await page.locator("[data-status]").first().waitFor({ timeout: 30_000 });
   }));
 

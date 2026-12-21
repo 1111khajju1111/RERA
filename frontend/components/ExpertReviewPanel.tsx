@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, Database, PencilLine, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
+import { formatDateTime } from "@/lib/format";
 import { useAppStore } from "@/stores/useAppStore";
 import { Badge, Button, Card, Input, cn } from "@/components/ui/primitives";
 
@@ -118,29 +119,29 @@ export function ExpertReviewPanel({ projectId, parameters, onChanged }: {
   };
 
   return (
-    <Card className="space-y-4" data-testid="expert-review-panel">
+    <Card className="flex flex-col gap-5" data-testid="expert-review-panel">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold">Check the measurements</h3>
-          <p className="max-w-[70ch] text-xs text-[var(--text-secondary)]">
+          <h3 className="text-[17px] font-semibold tracking-[-0.02em]">Check the measurements</h3>
+          <p className="mt-0.5 max-w-[70ch] text-[13px] leading-5 text-[var(--text-secondary)]">
             Confirm, correct or reject what was read from the drawing. Your value is stored next to the system&apos;s value, never instead of it,
             and the rules are re-checked straight away.
           </p>
         </div>
-        <Button size="sm" variant="outline" onClick={exportDataset}><Database className="h-3.5 w-3.5" /> Save checked values as a dataset</Button>
+        <Button size="sm" variant="secondary" onClick={exportDataset}><Database className="h-3.5 w-3.5" /> Save checked values as a dataset</Button>
       </div>
 
       {auto.length === 0 ? (
         <p className="text-xs text-[var(--text-muted)]">No measurements have been extracted yet.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-xs">
-            <thead className="text-[var(--text-muted)]">
+        <div className="-mx-5 overflow-x-auto border-y border-[var(--border-subtle)] sm:-mx-7">
+          <table className="data-table min-w-[760px]">
+            <thead>
               <tr>
-                <th className="py-1.5 pr-3 font-medium">Measurement</th>
-                <th className="py-1.5 pr-3 font-medium">Value read</th>
-                <th className="py-1.5 pr-3 font-medium">How it was obtained</th>
-                <th className="py-1.5 pr-3 font-medium">Check</th>
+                <th>Measurement</th>
+                <th className="text-right">Value read</th>
+                <th>How it was obtained</th>
+                <th>Check</th>
               </tr>
             </thead>
             <tbody>
@@ -148,20 +149,20 @@ export function ExpertReviewPanel({ projectId, parameters, onChanged }: {
                 const b = basisOf(p);
                 const verifiedByUser = parameters.some((m) => m.parameter_key === p.parameter_key && m.source === "manual_engineer_input" && m.is_verified);
                 return (
-                  <tr key={p.id} className="border-t border-[var(--border-subtle)] align-top" data-param={p.parameter_key}>
-                    <td className="py-2 pr-3 font-medium">{p.parameter_key}</td>
-                    <td className="py-2 pr-3 tabular-nums">{p.value_numeric} {p.unit}</td>
-                    <td className="py-2 pr-3">
+                  <tr key={p.id} className="align-top" data-param={p.parameter_key}>
+                    <td className="font-mono text-[12.5px] font-medium">{p.parameter_key}</td>
+                    <td className="whitespace-nowrap text-right font-medium tabular-nums">{p.value_numeric} {p.unit}</td>
+                    <td>
                       <span data-basis={p.provenance?.basis || (p.is_verified ? "verified" : "inferred")}><Badge variant={b === "Measured" ? "pass" : "review"}>{b}</Badge></span>
-                      <span className="mt-1 block max-w-[46ch] text-[var(--text-muted)]">
+                      <span className="mt-1.5 block max-w-[46ch] text-xs text-[var(--text-muted)]">
                         {p.provenance?.method || p.source}
                         {p.provenance?.layers?.length ? ` · layer ${p.provenance.layers.join(", ")}` : ""}
                       </span>
                       {(p.provenance?.assumptions || []).map((a) => (
-                        <span key={a} className="block max-w-[46ch] text-[var(--text-muted)]">Assumes {a}.</span>
+                        <span key={a} className="block max-w-[46ch] text-xs text-[var(--text-muted)]">Assumes {a}.</span>
                       ))}
                     </td>
-                    <td className="py-2 pr-3">
+                    <td>
                       {verifiedByUser && <span className="mb-1 block text-[var(--text-secondary)]">Checked by a reviewer</span>}
                       {editing === p.parameter_key ? (
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -174,10 +175,10 @@ export function ExpertReviewPanel({ projectId, parameters, onChanged }: {
                         </div>
                       ) : (
                         <div className="flex flex-wrap gap-1">
-                          <Button size="sm" variant="outline" disabled={busy} onClick={() => send(p, "CONFIRMED")} aria-label={`Confirm ${p.parameter_key}`}>
+                          <Button size="sm" variant="secondary" disabled={busy} onClick={() => send(p, "CONFIRMED")} aria-label={`Confirm ${p.parameter_key}`}>
                             <Check className="h-3.5 w-3.5" /> Confirm
                           </Button>
-                          <Button size="sm" variant="outline" disabled={busy} onClick={() => { setEditing(p.parameter_key); setValue(String(p.value_numeric ?? "")); }}
+                          <Button size="sm" variant="secondary" disabled={busy} onClick={() => { setEditing(p.parameter_key); setValue(String(p.value_numeric ?? "")); }}
                             aria-label={`Correct ${p.parameter_key}`}>
                             <PencilLine className="h-3.5 w-3.5" /> Correct
                           </Button>
@@ -196,16 +197,16 @@ export function ExpertReviewPanel({ projectId, parameters, onChanged }: {
       )}
 
       <div>
-        <h4 className="mb-1 text-xs font-semibold">Review history</h4>
+        <h4 className="mb-2 text-[14px] font-semibold">Review history</h4>
         {!trail.data?.length ? (
           <p className="text-xs text-[var(--text-muted)]">No reviews yet.</p>
         ) : (
-          <ol className="max-h-56 space-y-1 overflow-y-auto text-xs" data-testid="review-trail">
+          <ol className="max-h-64 space-y-2 overflow-y-auto text-[13px]" data-testid="review-trail">
             {trail.data.map((r) => (
-              <li key={r.id} className={cn("rounded-[4px] border border-[var(--border-subtle)] px-2 py-1.5")}>
+              <li key={r.id} className={cn("rounded-[12px] bg-[var(--bg-panel)] px-3.5 py-2.5")}>
                 <span className="font-semibold">{r.action.toLowerCase().replace("_", " ")}</span> {r.field} · {val(r.predicted_value)} → {val(r.expert_value)}
-                <span className="block text-[var(--text-muted)]">
-                  {r.reviewer_name || "unknown reviewer"} · {new Date(r.created_at).toLocaleString()}
+                <span className="mt-0.5 block text-xs text-[var(--text-muted)]">
+                  {r.reviewer_name || "unknown reviewer"} · {formatDateTime(r.created_at)}
                   {r.note ? ` · ${r.note}` : ""}
                   {r.changed_findings.length ? ` · changed ${r.changed_findings.map((c) => `${c.rule_code} ${c.before ?? "—"}→${c.after}`).join(", ")}` : ""}
                 </span>
@@ -238,7 +239,7 @@ export function ThresholdConfirm({ projectId, ruleCode, onDone }: { projectId: s
   };
   if (!open) {
     return (
-      <Button size="sm" variant="outline" onClick={() => setOpen(true)} data-testid={`confirm-threshold-${ruleCode}`}>
+      <Button size="sm" variant="secondary" onClick={() => setOpen(true)} data-testid={`confirm-threshold-${ruleCode}`}>
         Confirm this limit applies
       </Button>
     );

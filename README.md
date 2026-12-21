@@ -56,8 +56,10 @@ npm run dev                                            # http://localhost:3000
 
 After pulling this version, run `alembic upgrade head` once (new migrations `7c3e1f2a9b40` and `8d4f2b6c1e57`).
 
-Try it: register → **Guided Sample Demo** → follow the workflow strip. Then **Upload & CAD** → *Check the
-measurements*, and **Compliance Audit** → *Why this result?*. Sample files: `sample-data/` (DXF and a synthetic IFC4 model).
+Try it: register → create a project → **Drawings** → upload `sample-data/sample_noncompliant_residence.dxf` → follow the
+audit guide on the right (it shows the next step) → **Compliance Audit** → *Why this result?*. Then **Rule Studio** and
+**Rule Register**. Sample files: `sample-data/` (DXF and a synthetic IFC4 model). The UI design is described in
+`frontend/UI_REDESIGN.md`.
 
 ## Tests
 
