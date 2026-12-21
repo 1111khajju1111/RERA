@@ -84,7 +84,7 @@ export function JurisdictionSelector({
   return (
     <div className={cn("space-y-3", compact && "space-y-2")} ref={wrapRef}>
       <div>
-        <label className="mb-1.5 block text-[13px] font-medium text-[var(--text-primary)]">
+        <label className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]">
           State or Union Territory
         </label>
         <div className="relative">
@@ -95,7 +95,7 @@ export function JurisdictionSelector({
             aria-expanded={open}
             aria-controls={listId}
             onClick={() => setOpen((o) => !o)}
-            className="flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-[var(--radius-control)] border border-[var(--border-strong)]/70 bg-[var(--bg-surface)] px-3.5 text-left text-sm transition-colors hover:border-[var(--border-strong)] focus:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--accent-ring)]"
+            className="flex w-full items-center justify-between gap-2 rounded-[4px] border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-left text-sm hover:border-[var(--border-strong)]"
           >
             <span className="flex min-w-0 items-center gap-2">
               <MapPin className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden />
@@ -113,7 +113,7 @@ export function JurisdictionSelector({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute z-40 mt-1.5 w-full overflow-hidden rounded-[14px] border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-[var(--shadow-popover)]"
+                className="absolute z-40 mt-1 w-full rounded-[4px] border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
                 style={{ boxShadow: "var(--shadow-popover)" }}
               >
                 <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] px-3">
@@ -188,7 +188,7 @@ export function JurisdictionSelector({
       {selected && (
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-[13px] font-medium">City</label>
+            <label className="mb-1.5 block text-sm font-medium">City</label>
             {customCity ? (
               <Input
                 value={value.city ?? ""}
@@ -216,7 +216,7 @@ export function JurisdictionSelector({
             )}
           </div>
           <div>
-            <label className="mb-1.5 block text-[13px] font-medium">Local authority</label>
+            <label className="mb-1.5 block text-sm font-medium">Local authority</label>
             {customAuthority || customCity || !city || city.local_authorities.length === 0 ? (
               <Input
                 value={value.local_authority ?? ""}
@@ -246,7 +246,7 @@ export function JurisdictionSelector({
       )}
 
       {selected && (
-        <div className="rounded-[12px] bg-[var(--bg-panel)] p-3.5 text-[13px]" data-testid="coverage-note">
+        <div className="rounded-[4px] border border-[var(--border-subtle)] p-3 text-sm" data-testid="coverage-note">
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <CoverageBadge status={selected.coverage.status} />
             <span className="text-xs text-[var(--text-muted)]">

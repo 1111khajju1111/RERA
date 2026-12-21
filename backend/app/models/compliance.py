@@ -115,6 +115,11 @@ class ComplianceRule(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Full RASE structure (requirements / applicability / selection / exceptions).
     # When empty, the flat fields above are converted to RASE at evaluation time.
     rase_spec: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB, nullable=True)
+    # Evidence for verification: the official clause, word for word, and the uploaded copy it comes from.
+    source_excerpt: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    source_regulation_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("regulations.id", ondelete="SET NULL"), nullable=True
+    )
 
     versions: Mapped[list["RuleVersion"]] = relationship(back_populates="rule", cascade="all, delete-orphan")
 
@@ -263,3 +268,28 @@ class RuleDraft(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     created_rule_id: Mapped[Optional[uuid.UUID]] = mapped_column(
         UUID(as_uuid=True), ForeignKey("compliance_rules.id", ondelete="SET NULL"), nullable=True
     )
+    # Progressive active learning (base paper Sec. III-C): the machine prediction is kept unchanged
+    # so the expert's correction can be measured, plus the proxy confidence used for pooling.
+    original_rase: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB, nullable=True)
+    confidence: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    confidence_pool: Mapped[Optional[str]] = mapped_column(String(10), nullable=True, index=True)  # HIGH / LOW
+    confidence_signals: Mapped[Dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    learning_round: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    examples_used: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+
+
+class RaseLearningRound(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+    """One iteration of the human-in-the-loop learning cycle and the learner's scores at that point."""
+
+    __tablename__ = "rase_learning_rounds"
+
+    round_number: Mapped[int] = mapped_column(Integer, index=True, nullable=False)
+    started_by: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    approved_examples: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    lexicon_size: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    redrafted: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    pool_counts: Mapped[Dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    metrics: Mapped[Dict[str, Any]] = mapped_column(JSONB, default=dict, nullable=False)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)

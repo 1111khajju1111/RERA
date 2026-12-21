@@ -1,28 +1,17 @@
-import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/inter";
+import type { Metadata } from "next";
+import "@fontsource/montserrat/400.css";
+import "@fontsource/montserrat/500.css";
+import "@fontsource/montserrat/600.css";
+import "@fontsource/montserrat/700.css";
+import "@fontsource/montserrat/800.css";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "RERA Auditor AI — Building Plan Compliance Intelligence",
+  title: "RERA AUDITOR AI — Automated Building Compliance & CAD/BIM Intelligence",
   description:
-    "Automated building-plan auditing, CAD/BIM analysis and regulatory compliance checking for Indian building rules.",
+    "Intelligent Framework for Automated Building Compliance Checking Using CAD/BIM Models",
 };
-
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f8fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0f14" },
-  ],
-};
-
-/**
- * Applies the persisted theme before first paint so there is no light/dark flash.
- * Reads the same localStorage key the Zustand store persists to.
- */
-const themeBootstrap = `(function(){try{var s=JSON.parse(localStorage.getItem('rera-auditor-storage')||'{}');var t=s&&s.state&&s.state.theme;if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -30,10 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
-      </head>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
         <Providers>{children}</Providers>
       </body>

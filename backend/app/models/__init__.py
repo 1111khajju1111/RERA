@@ -20,6 +20,7 @@ from app.models.compliance import (
     FindingEvidence,
     Regulation,
     RegulationChunk,
+    RaseLearningRound,
     RuleDraft,
     RuleVersion,
 )
@@ -58,6 +59,7 @@ __all__ = [
     "RegulationChunk",
     "ComplianceRule",
     "RuleVersion",
+    "RaseLearningRound",
     "RuleDraft",
     "ComplianceRun",
     "ComplianceFinding",

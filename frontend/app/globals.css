@@ -1,145 +1,87 @@
 @import "tailwindcss";
 
 /*
- * RERA AUDITOR AI — design system v2
- *
- * Apple-inspired system: neutral greys, one system-blue accent and
- * four reserved compliance colours. Status is never shown by colour alone —
- * every status chip carries an icon and a word (see StatusBadge in primitives).
- *
- * Spacing scale (Tailwind units): 1=4px 2=8px 3=12px 4=16px 5=20px 6=24px 7=28px 8=32px
- * Type scale: page title 30px · section 18–20px · card heading 15px · body 14px · meta 12px
+ * RERA AUDITOR AI — monochrome design system
+ * Palette is restricted to: #000000 #080808 #111111 #191919 #303030 #777777 #BDBDBD #F2F2F2 #FFFFFF.
+ * Status is never communicated by colour alone: every status pairs an icon, a word and a
+ * distinct outline pattern (solid / dashed / dotted / struck) — see .status-* below.
  */
 
-@custom-variant dark (&:where(.dark, .dark *));
-
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable", "Inter", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+  --font-sans: "Montserrat", "Helvetica Neue", Arial, system-ui, sans-serif;
 }
 
 :root {
-  color-scheme: light;
-
-  /* Surfaces — Apple-style neutral greys */
-  --bg-canvas: #f5f5f7;
+  /* Light theme */
+  --bg-canvas: #ffffff;
   --bg-surface: #ffffff;
-  --bg-panel: #f5f5f7;
+  --bg-panel: #f2f2f2;
   --bg-elevated: #ffffff;
-  --bg-hover: rgba(0, 0, 0, 0.035);
-  --bg-inset: #fafafc;
-  --fill-secondary: rgba(0, 0, 0, 0.05);
-  --fill-secondary-hover: rgba(0, 0, 0, 0.08);
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-canvas: rgba(245, 245, 247, 0.78);
+  --border-subtle: #bdbdbd;
+  --border-strong: #777777;
 
-  /* Lines */
-  --border-subtle: #e5e5ea;
-  --border-strong: #d2d2d7;
+  --text-primary: #000000;
+  --text-secondary: #303030;
+  --text-muted: #777777;
 
-  /* Ink */
-  --text-primary: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-muted: #86868b;
-
-  /* Accent — system blue */
-  --accent-primary: #0071e3;
-  --accent-hover: #0077ed;
+  --accent-primary: #000000;
+  --accent-hover: #191919;
   --accent-contrast: #ffffff;
-  --accent-soft: #e8f2fd;
-  --accent-ring: rgba(0, 113, 227, 0.3);
-  --accent-cyan: #0071e3;
+  --accent-cyan: #000000;
+  --accent-soft: rgba(0, 0, 0, 0.06);
 
-  /* Compliance status (reserved: never reused for chart series) */
-  --status-pass: #248a3d;
-  --status-pass-bg: #eaf7ed;
-  --status-pass-border: #bfe5c8;
-  --status-fail: #d70015;
-  --status-fail-bg: #fdecee;
-  --status-fail-border: #f7c3c9;
-  --status-review: #b25000;
-  --status-review-bg: #fff4e5;
-  --status-review-border: #fbd7a6;
-  --status-muted: #6e6e73;
-  --status-muted-bg: #f2f2f4;
-  --status-muted-border: #dcdce1;
-  --status-na: #8e8e93;
-
+  --status-pass: #000000;
+  --status-fail: #000000;
+  --status-review: #303030;
+  --status-muted: #777777;
   /* legacy aliases used by older components */
   --status-success: var(--status-pass);
   --status-warning: var(--status-review);
   --status-error: var(--status-fail);
 
-  /* Charts — series hues distinct from status hues */
-  --chart-1: #0071e3;
-  --chart-2: #5e5ce6;
-  --chart-3: #30b0c7;
-  --chart-4: #bf5af2;
-  --chart-grid: #ececf0;
-  --chart-axis: #86868b;
+  --chart-1: #000000;
+  --chart-2: #777777;
+  --chart-3: #bdbdbd;
+  --chart-grid: #f2f2f2;
 
-  --radius-card: 18px;
-  --radius-panel: 12px;
-  --radius-control: 10px;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.025);
-  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(0, 0, 0, 0.06);
-  --shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 16px 48px rgba(0, 0, 0, 0.14);
+  --radius-card: 6px;
+  --radius-panel: 4px;
+  --shadow-card: none;
+  --shadow-popover: 0 0 0 1px #bdbdbd, 0 18px 40px rgba(0, 0, 0, 0.12);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
-  color-scheme: dark;
+  --bg-canvas: #000000;
+  --bg-surface: #080808;
+  --bg-panel: #111111;
+  --bg-elevated: #191919;
+  --border-subtle: #303030;
+  --border-strong: #777777;
 
-  --bg-canvas: #0b0b0d;
-  --bg-surface: #1c1c1e;
-  --bg-panel: #242426;
-  --bg-elevated: #2c2c2e;
-  --bg-hover: rgba(255, 255, 255, 0.055);
-  --bg-inset: #161618;
-  --fill-secondary: rgba(255, 255, 255, 0.09);
-  --fill-secondary-hover: rgba(255, 255, 255, 0.14);
-  --glass: rgba(28, 28, 30, 0.72);
-  --glass-canvas: rgba(11, 11, 13, 0.75);
+  --text-primary: #ffffff;
+  --text-secondary: #bdbdbd;
+  --text-muted: #777777;
 
-  --border-subtle: #2e2e31;
-  --border-strong: #3d3d41;
+  --accent-primary: #ffffff;
+  --accent-hover: #f2f2f2;
+  --accent-contrast: #000000;
+  --accent-cyan: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.07);
 
-  --text-primary: #f5f5f7;
-  --text-secondary: #a1a1a6;
-  --text-muted: #77777c;
+  --status-pass: #ffffff;
+  --status-fail: #ffffff;
+  --status-review: #bdbdbd;
+  --status-muted: #777777;
 
-  --accent-primary: #0a84ff;
-  --accent-hover: #409cff;
-  --accent-contrast: #ffffff;
-  --accent-soft: rgba(10, 132, 255, 0.16);
-  --accent-ring: rgba(10, 132, 255, 0.4);
-  --accent-cyan: #0a84ff;
+  --chart-1: #ffffff;
+  --chart-2: #777777;
+  --chart-3: #303030;
+  --chart-grid: #191919;
 
-  --status-pass: #30d158;
-  --status-pass-bg: rgba(48, 209, 88, 0.12);
-  --status-pass-border: rgba(48, 209, 88, 0.3);
-  --status-fail: #ff453a;
-  --status-fail-bg: rgba(255, 69, 58, 0.12);
-  --status-fail-border: rgba(255, 69, 58, 0.32);
-  --status-review: #ff9f0a;
-  --status-review-bg: rgba(255, 159, 10, 0.12);
-  --status-review-border: rgba(255, 159, 10, 0.3);
-  --status-muted: #98989d;
-  --status-muted-bg: rgba(152, 152, 157, 0.12);
-  --status-muted-border: rgba(152, 152, 157, 0.26);
-  --status-na: #7c7c80;
-
-  --chart-1: #0a84ff;
-  --chart-2: #7d7aff;
-  --chart-3: #40c8e0;
-  --chart-4: #da8fff;
-  --chart-grid: #2a2a2d;
-  --chart-axis: #77777c;
-
-  --shadow-card: 0 0 0 0 transparent;
-  --shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.4);
-  --shadow-popover: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.6);
+  --shadow-card: none;
+  --shadow-popover: 0 0 0 1px #303030, 0 24px 48px rgba(0, 0, 0, 0.6);
 }
 
 * {
@@ -151,63 +93,55 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 14px;
-  font-feature-settings: "cv11", "ss01";
-  letter-spacing: -0.011em;
-  line-height: 1.5;
+  font-feature-settings: "tnum" 0, "lnum" 1;
+  letter-spacing: -0.005em;
+  line-height: 1.55;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
 h1, h2, h3, h4 {
-  letter-spacing: -0.022em;
-  line-height: 1.25;
-  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 input[type="checkbox"],
 input[type="radio"],
 input[type="range"],
 progress {
-  accent-color: var(--accent-primary);
+  accent-color: var(--text-primary);
 }
 
 input[type="file"]::file-selector-button {
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   margin-right: 0.75rem;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-control);
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
   border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
+  background: var(--bg-panel);
   color: var(--text-primary);
   cursor: pointer;
 }
 
 ::selection {
-  background: var(--accent-soft);
-  color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-canvas);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
 
-.tabular-nums,
-.num {
+.tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Surfaces ---------- */
 .surface-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
 }
 
 .surface-panel {
@@ -216,139 +150,48 @@ input[type="file"]::file-selector-button {
   border-radius: var(--radius-panel);
 }
 
-.surface-inset {
-  background-color: var(--bg-inset);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-panel);
-}
-
-/* Brand mark fill */
+/* Former colour gradient, now a solid monochrome mark */
 .brand-gradient {
-  background: var(--accent-primary);
-  color: var(--accent-contrast);
+  background: var(--text-primary);
+  color: var(--bg-canvas);
 }
 
-/* ---------- Status chips (icon + word + tint; never colour alone) ---------- */
+/* ---- Status patterns (shape + word + icon; never colour alone) ---- */
 .status-pass {
-  border: 1px solid var(--status-pass-border);
-  background: var(--status-pass-bg);
+  border: 1.5px solid var(--status-pass);
   color: var(--status-pass);
+  background: transparent;
 }
 .status-fail {
-  border: 1px solid var(--status-fail-border);
-  background: var(--status-fail-bg);
-  color: var(--status-fail);
+  border: 1.5px solid var(--status-fail);
+  background: var(--status-fail);
+  color: var(--bg-canvas);
 }
 .status-review {
-  border: 1px solid var(--status-review-border);
-  background: var(--status-review-bg);
+  border: 1.5px dashed var(--status-review);
   color: var(--status-review);
+  background: transparent;
 }
 .status-unknown {
-  border: 1px dashed var(--status-muted-border);
-  background: var(--status-muted-bg);
+  border: 1.5px dotted var(--status-muted);
   color: var(--status-muted);
+  background: transparent;
 }
 .status-na {
   border: 1px solid var(--border-subtle);
+  color: var(--status-muted);
   background: transparent;
-  color: var(--status-na);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
-/* ---------- Data tables ---------- */
-.data-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  text-align: left;
-  font-size: 13px;
-}
-.data-table thead th {
-  position: sticky;
-  top: 0;
-  background: var(--bg-panel);
-  color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--border-subtle);
-  white-space: nowrap;
-}
-.data-table thead th:first-child { border-top-left-radius: 8px; }
-.data-table thead th:last-child { border-top-right-radius: 8px; }
-.data-table tbody td {
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--border-subtle);
-  vertical-align: middle;
-}
-.data-table tbody tr:last-child td { border-bottom: 0; }
-.data-table tbody tr { transition: background-color 120ms ease; }
-.data-table tbody tr:hover { background: var(--bg-hover); }
-
-/* Drafting-sheet grid used behind CAD canvases and the auth panel */
+/* Drafting-sheet grid used behind the workflow title block */
 .sheet-grid {
   background-image:
     linear-gradient(var(--border-subtle) 1px, transparent 1px),
     linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
   background-size: 24px 24px;
   background-position: -1px -1px;
-}
-
-.blueprint-grid {
-  background-color: var(--bg-inset);
-  background-image:
-    linear-gradient(color-mix(in srgb, var(--accent-primary) 9%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--accent-primary) 9%, transparent) 1px, transparent 1px),
-    linear-gradient(color-mix(in srgb, var(--accent-primary) 4%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--accent-primary) 4%, transparent) 1px, transparent 1px);
-  background-size: 96px 96px, 96px 96px, 16px 16px, 16px 16px;
-}
-
-/* CAD canvas */
-:root {
-  --cad-bg: #fbfbfd;
-  --cad-grid: rgba(0, 0, 0, 0.06);
-  --cad-line: #48484a;
-  --cad-site: #0071e3;
-  --cad-text: #86868b;
-  --cad-obj: rgba(0, 113, 227, 0.35);
-  --cad-obj-fill: rgba(0, 113, 227, 0.04);
-  --cad-hl: #ff9500;
-  --cad-hl-fill: rgba(255, 149, 0, 0.22);
-}
-.dark {
-  --cad-bg: #111113;
-  --cad-grid: rgba(255, 255, 255, 0.06);
-  --cad-line: #d1d1d6;
-  --cad-site: #0a84ff;
-  --cad-text: #8e8e93;
-  --cad-obj: rgba(10, 132, 255, 0.45);
-  --cad-obj-fill: rgba(10, 132, 255, 0.06);
-  --cad-hl: #ff9f0a;
-  --cad-hl-fill: rgba(255, 159, 10, 0.25);
-}
-.cad-canvas { background: var(--cad-bg); }
-
-/* Recharts: inherit theme colours */
-.recharts-cartesian-axis-tick-value { fill: var(--chart-axis); font-size: 12px; }
-.recharts-cartesian-axis-line,
-.recharts-cartesian-axis-tick-line { stroke: var(--border-subtle); }
-.recharts-legend-item-text { color: var(--text-secondary) !important; font-size: 12px; }
-.recharts-default-tooltip {
-  background: var(--bg-elevated) !important;
-  border: 1px solid var(--border-subtle) !important;
-  border-radius: 8px !important;
-  box-shadow: var(--shadow-popover);
-  font-size: 12px;
-  color: var(--text-primary);
-}
-.recharts-tooltip-label { color: var(--text-primary) !important; font-weight: 600; margin-bottom: 4px !important; }
-.recharts-tooltip-cursor { fill: var(--bg-hover); }
-
-/* MapLibre controls follow the theme */
-.maplibregl-ctrl-group {
-  border-radius: 8px !important;
-  box-shadow: var(--shadow-raised) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -361,25 +204,16 @@ input[type="file"]::file-selector-button {
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 10px;
-  border: 3px solid transparent;
-  background-clip: padding-box;
+  background: var(--border-subtle);
+  border-radius: 8px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-  background-clip: padding-box;
-}
-
-/* SVG text in CAD drawings uses tiny user units; inherited px letter-spacing would collapse glyphs. */
-.cad-canvas svg,
-.cad-canvas svg text {
-  letter-spacing: normal;
+  background: var(--border-strong);
 }

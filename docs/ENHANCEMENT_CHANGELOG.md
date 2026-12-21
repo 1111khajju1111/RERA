@@ -1,5 +1,44 @@
 # Enhancement change log
 
+## December 2026: trust, evaluation and paper
+
+| Added | Where |
+|---|---|
+| Verification gate: a rule becomes VERIFIED only with official clause text, page, official link or uploaded copy, authority, effective date, a threshold-in-text cross-check, and a named reviewer with qualification and amendment date. New rules cannot start VERIFIED; editing evidence withdraws verification | `app/compliance/verification.py`, `/api/rules/{id}/verify` |
+| Rule Register page: every rule beside its official text (numbers highlighted), checklist, evidence form, history | `frontend/app/rules/page.tsx` |
+| Official clause text and link to an uploaded regulation on each rule | migration `8d4f2b6c1e57` |
+| 95 % intervals (Wilson, bootstrap), false PASS / false FAIL / abstention rates, confusion matrix, per-case error analysis, dataset fingerprints, environment record | `app/evaluation/stats.py`, `research/experiments/run_experiments.py` |
+| Paper: authors, verified references, related work (including AutoDCR and AP DPMS), verification method, interval tables, error analysis, implementation-status table, reproducibility section, 4 diagrams and 4 screenshots | `research/paper/` |
+| Readable error messages for structured API errors | `frontend/lib/api.ts` |
+| 13 tests | `tests/test_rule_verification.py`, `tests/test_stats.py` |
+
+| Problem found | Fix |
+|---|---|
+| An admin could create a rule directly as VERIFIED with no evidence | Refused; verification only through the checklist |
+| No way existed to move a rule to VERIFIED with a record of who checked it | Verify / unverify endpoints with reviewer record and rule versions |
+| Paper said plan scrutiny in India is "largely manual" and implied no comparable system exists | Corrected: closed automated systems (AutoDCR, AP DPMS) exist; our claim is openness and inspectability |
+
+## December 2026: base-paper alignment (progressive active learning)
+
+See [BASE_PAPER_ALIGNMENT.md](BASE_PAPER_ALIGNMENT.md) for the step-by-step mapping.
+
+| Added | Where |
+|---|---|
+| Learning loop of the base paper (Sec. III-C) without fine-tuning: approved rules teach the rule-based converter new words; the LLM converter gets the most similar approved rules as examples | `app/rase_extraction/active_learning.py`, `heuristic.py`, `llm.py` |
+| Confidence and High / Low pool (70 %) on every draft, with the reasons shown to the reviewer | `RuleDraft.confidence*`, Rule Studio |
+| Machine prediction kept next to the reviewed rule (`original_rase`), so expert corrections can be counted | migration `7c3e1f2a9b40` |
+| Learning rounds (admin), with scores per round and a chart | `rase_learning_rounds`, Rule Studio → *4. Learn from reviews* |
+| Review order (least sure first by default) and pool filter | `GET /api/rule-studio/drafts` |
+| Document structure parser (rule numbers, sub-clauses, tables) filling clause references; nested YAML export of all rules | `app/rase_extraction/structure.py` |
+| Training pairs export in the base paper's fine-tuning format | `/api/rule-studio/active-learning/training-pairs.jsonl` |
+| Synthetic phrasing-variant benchmark and experiment E4 | `benchmarks/rase_phrasing_variants.json`, `research/experiments/run_experiments.py` |
+| 11 tests | `tests/test_active_learning.py` |
+
+| Problem found | Fix |
+|---|---|
+| `scipy` missing from `requirements.txt`; structural similarity (networkx graph edit distance) failed on a clean install | Added |
+| `pypdf` and `scikit-learn` used by tests but not listed | Added as test-only dependencies |
+
 This is an enhancement of the existing application; no part was rewritten from scratch. The original state
 is the first git commit ("Baseline"); work is on the `enhancement` branch.
 

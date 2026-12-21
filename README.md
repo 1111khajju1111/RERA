@@ -24,11 +24,11 @@ reviewer, and the rules re-run. This is decision support, **not** statutory appr
 | Area | Implemented and tested | Planned / needs external material |
 |---|---|---|
 | Location | 28 States + 8 UTs; jurisdiction-specific rule selection; 10-layer coverage matrix from the database; official RERA portals for AP, TS, MH, KA | official sources for the other 32; fire, environment, accessibility and NBC rules |
-| Rules | RASE engine (three-valued, decision trace); AP pack; context-dependent thresholds need reviewer confirmation; versions; Rule Studio (text → reviewed rule) | gazette verification by a qualified reviewer; Telangana rules |
+| Rules | RASE engine (three-valued, decision trace); AP pack; context-dependent thresholds need reviewer confirmation; versions; Rule Studio (text → reviewed rule); base paper's progressive active-learning loop with confidence pools, learning rounds and document-structure parsing ([alignment](docs/BASE_PAPER_ALIGNMENT.md)); Rule Register with official text side by side and a verification gate (no rule becomes VERIFIED without traceable evidence and a named reviewer) | gazette verification by a qualified reviewer; Telangana rules |
 | Drawings | DXF (layers, walls, rooms, doors/windows, dimensions, units) with per-value provenance; IFC (units, space geometry, quantities, door/window sizes, unsupported entities); PDF/raster pipelines; 2D and 3D viewers | accuracy on real drawings; calibrated confidence; direct DWG |
 | Expert review | confirm / correct / reject with audit trail; predictions never overwritten; automatic re-run; export as ground truth | — |
 | Compliance | 5 outcomes; missing or doubtful data never passes; RERA duties separate; reproducible snapshots | — |
-| ML evaluation | datasets with versions, provenance, label verification; group-aware splits and leakage checks; held-out flag; metrics cross-checked with scikit-learn; live evaluators; research experiments E1–E3 | expert-labelled held-out sets; real plans (labelling kit provided) |
+| ML evaluation | datasets with versions, provenance, label verification; group-aware splits and leakage checks; held-out flag; metrics cross-checked with scikit-learn; live evaluators; research experiments E1–E4 | expert-labelled held-out sets; real plans (labelling kit provided) |
 | AI assistant | RAG with location filter and citations; injection detection; answer guard; time-outs; adversarial tests (stubbed model) | live-model evaluation (needs a Groq key) |
 | Reports | PDF / DOCX / XLSX v3: extraction basis, automated vs human-reviewed, evidence, unverified-rule warnings, expert reviews | — |
 | GIS | location, footprint overlay, OSM features, labelled as non-authoritative | authoritative cadastral/zoning data |
@@ -54,13 +54,15 @@ cp .env.example .env.local                             # NEXT_PUBLIC_API_URL=htt
 npm run dev                                            # http://localhost:3000
 ```
 
+After pulling this version, run `alembic upgrade head` once (new migrations `7c3e1f2a9b40` and `8d4f2b6c1e57`).
+
 Try it: register → **Guided Sample Demo** → follow the workflow strip. Then **Upload & CAD** → *Check the
 measurements*, and **Compliance Audit** → *Why this result?*. Sample files: `sample-data/` (DXF and a synthetic IFC4 model).
 
 ## Tests
 
 ```bash
-cd backend && pytest -q                                  # 77 tests (needs PostgreSQL at DATABASE_URL)
+cd backend && pytest -q                                  # 101 tests (needs PostgreSQL at DATABASE_URL)
 cd frontend && npx vitest run && npx next build
 cd frontend && npx playwright test                       # backend + frontend running; PW_CHROME_PATH=... for a system Chrome
 cd frontend && PERF=1 npx playwright test tests/performance.spec.ts
@@ -73,6 +75,8 @@ Results, including what could not be run here: [docs/TEST_RESULTS.md](docs/TEST_
 
 | Topic | Document |
 |---|---|
+| **How the project follows and extends the base paper** (start here for reviews) | [BASE_PAPER_ALIGNMENT.md](docs/BASE_PAPER_ALIGNMENT.md) |
+| Paper draft, figures and verified references | [research/paper](research/paper/paper_draft.md) |
 | System architecture, technology stack, modules, compliance engine and RAG methodology | [ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Database structure and migrations | [DATABASE.md](docs/DATABASE.md) |
 | API reference | [API.md](docs/API.md) |

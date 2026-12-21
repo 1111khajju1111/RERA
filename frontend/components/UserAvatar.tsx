@@ -78,7 +78,7 @@ export function UserAvatar({
         src={displaySrc}
         alt={user?.full_name || "User avatar"}
         className={cn(
-          "shrink-0 rounded-full border border-[var(--border-subtle)] object-cover",
+          "shrink-0 rounded-full border border-[var(--border-strong)] object-cover",
           sizeMap[size],
           className
         )}
@@ -89,7 +89,7 @@ export function UserAvatar({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] font-semibold text-[var(--accent-primary)]",
+        "flex shrink-0 items-center justify-center rounded-full border border-[var(--accent-primary)]/30 bg-[var(--accent-soft)] font-bold text-[var(--accent-primary)]",
         sizeMap[size],
         className
       )}

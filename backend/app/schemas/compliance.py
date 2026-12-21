@@ -77,6 +77,37 @@ class ComplianceRuleResponse(BaseModel):
     source_document_version: Optional[str] = None
     plain_language: Optional[str] = None
     rase_spec: Optional[Dict[str, Any]] = None
+    source_excerpt: Optional[str] = None
+    source_regulation_id: Optional[uuid.UUID] = None
+    reviewer_metadata: Dict[str, Any] = Field(default_factory=dict)
+
+
+class RuleEvidenceUpdate(BaseModel):
+    """Evidence fields an administrator can fill in. Changing any of them on a VERIFIED rule sends it back to review."""
+    source_document: Optional[str] = Field(default=None, min_length=2, max_length=255)
+    source_organisation: Optional[str] = Field(default=None, max_length=200)
+    clause_ref: Optional[str] = Field(default=None, min_length=1, max_length=120)
+    page_number: Optional[int] = Field(default=None, ge=1, le=100000)
+    source_url: Optional[str] = Field(default=None, max_length=2000)
+    source_regulation_id: Optional[uuid.UUID] = None
+    effective_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    amendment_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    superseded_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    source_document_version: Optional[str] = Field(default=None, max_length=120)
+    source_excerpt: Optional[str] = Field(default=None, max_length=20000)
+    change_note: Optional[str] = Field(default=None, max_length=1000)
+
+
+class RuleVerifyRequest(BaseModel):
+    reviewer_name: str = Field(min_length=2, max_length=200)
+    reviewer_qualification: str = Field(min_length=2, max_length=200)
+    amendments_checked_through: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    confirm_matches_official_text: bool
+    review_note: Optional[str] = Field(default=None, max_length=2000)
+
+
+class RuleUnverifyRequest(BaseModel):
+    reason: str = Field(min_length=5, max_length=2000)
 
 
 class FindingEvidenceResponse(BaseModel):

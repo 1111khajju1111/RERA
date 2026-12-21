@@ -6,10 +6,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Database, Download, FlaskConical, Play, Upload } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { formatDateTime } from "@/lib/format";
 import { apiFetch, downloadProtectedFile } from "@/lib/api";
 import { useAppStore } from "@/stores/useAppStore";
-import { Badge, Button, Card, EmptyState, Input, Modal, PageHeader, Select, Skeleton, cn, Callout } from "@/components/ui/primitives";
+import { Badge, Button, Card, EmptyState, Input, Modal, PageHeader, Select, Skeleton, cn } from "@/components/ui/primitives";
 import { BarsChart, CompareBars, ConfusionMatrix, CurveChart, ScatterTruthChart, fmt } from "@/features/evaluation/EvalCharts";
 
 /* ----------------------------------------------------------------- types */
@@ -153,14 +152,13 @@ export default function EvaluationPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col gap-8">
+      <div className="space-y-8">
         <PageHeader
-          title="ML Evaluation"
-          icon={<FlaskConical />}
+          title="Evaluation"
           subtitle="Measure how well the drawing reader, the rule engine and regulation search perform, using labelled data. Every number here is calculated from real labels and real predictions."
           actions={
             <>
-              <Button variant="secondary" onClick={installSamples} disabled={installing} data-testid="install-samples">
+              <Button variant="outline" onClick={installSamples} disabled={installing} data-testid="install-samples">
                 <FlaskConical className="h-4 w-4" />
                 {installing ? "Adding…" : "Add sample datasets"}
               </Button>
@@ -173,12 +171,12 @@ export default function EvaluationPage() {
         />
 
         {catalog.data && (
-          <Callout tone="info">{catalog.data.notice}</Callout>
+          <p className="max-w-[80ch] border-l-2 border-[var(--text-primary)] pl-3 text-sm text-[var(--text-secondary)]">{catalog.data.notice}</p>
         )}
 
         {/* ------------------------------------------------ datasets */}
         <section aria-labelledby="ds-h" className="space-y-3">
-          <h2 id="ds-h" className="text-[21px] font-semibold tracking-[-0.025em]">Datasets</h2>
+          <h2 id="ds-h" className="text-base font-semibold">Datasets</h2>
           {datasets.isLoading ? (
             <Skeleton className="h-32" />
           ) : !datasets.data?.length ? (
@@ -189,9 +187,9 @@ export default function EvaluationPage() {
               action={<Button size="sm" onClick={installSamples}>Add sample datasets</Button>}
             />
           ) : (
-            <div className="surface-card overflow-x-auto">
-              <table className="data-table min-w-[720px] ">
-                <thead>
+            <div className="overflow-x-auto rounded-[6px] border border-[var(--border-subtle)]">
+              <table className="w-full min-w-[720px] text-left text-sm">
+                <thead className="bg-[var(--bg-panel)] text-xs text-[var(--text-muted)]">
                   <tr>
                     <th className="px-4 py-2.5 font-medium">Dataset</th>
                     <th className="px-4 py-2.5 font-medium">Task</th>
@@ -248,7 +246,7 @@ export default function EvaluationPage() {
         {/* ------------------------------------------------ selected run */}
         <section aria-labelledby="res-h" className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="res-h" className="text-[21px] font-semibold tracking-[-0.025em]">Result</h2>
+            <h2 id="res-h" className="text-base font-semibold">Result</h2>
             {runDetail.data && (
               <div className="flex flex-wrap gap-2">
                 {(["pdf", "csv", "json"] as const).map((f) => (
@@ -278,7 +276,7 @@ export default function EvaluationPage() {
         <section aria-labelledby="hist-h" className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 id="hist-h" className="text-[21px] font-semibold tracking-[-0.025em]">History</h2>
+              <h2 id="hist-h" className="text-base font-semibold">History</h2>
               <p className="text-xs text-[var(--text-muted)]">Tick two to six runs to compare them.</p>
             </div>
             <Select value={taskFilter} onChange={(e) => setTaskFilter(e.target.value)} aria-label="Filter by task">
@@ -289,9 +287,9 @@ export default function EvaluationPage() {
             </Select>
           </div>
           {runs.data?.length ? (
-            <div className="surface-card overflow-x-auto">
-              <table className="data-table min-w-[760px] " data-testid="eval-history">
-                <thead>
+            <div className="overflow-x-auto rounded-[6px] border border-[var(--border-subtle)]">
+              <table className="w-full min-w-[760px] text-left text-sm" data-testid="eval-history">
+                <thead className="bg-[var(--bg-panel)] text-xs text-[var(--text-muted)]">
                   <tr>
                     <th className="w-10 px-3 py-2.5" />
                     <th className="px-3 py-2.5 font-medium">When</th>
@@ -306,20 +304,20 @@ export default function EvaluationPage() {
                     <tr
                       key={r.id}
                       onClick={() => setSelectedRunId(r.id)}
-                      className={cn("cursor-pointer", selectedRunId === r.id && "bg-[var(--accent-soft)]")}
+                      className={cn("cursor-pointer border-t border-[var(--border-subtle)] hover:bg-[var(--bg-panel)]", selectedRunId === r.id && "bg-[var(--bg-panel)]")}
                     >
                       <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                         <input
                           type="checkbox"
                           aria-label="Compare this run"
-                          className="h-4 w-4"
+                          className="h-4 w-4 accent-current"
                           checked={compareIds.includes(r.id)}
                           onChange={(e) =>
                             setCompareIds((ids) => (e.target.checked ? [...ids, r.id].slice(-6) : ids.filter((x) => x !== r.id)))
                           }
                         />
                       </td>
-                      <td className="px-3 py-2.5 whitespace-nowrap text-[var(--text-secondary)]">{formatDateTime(r.created_at)}</td>
+                      <td className="px-3 py-2.5 whitespace-nowrap text-[var(--text-secondary)]">{new Date(r.created_at).toLocaleString()}</td>
                       <td className="px-3 py-2.5">
                         <div className="font-medium">{r.system_name}</div>
                         <div className="text-xs text-[var(--text-muted)]" data-held-out={r.is_held_out_test ? "yes" : "no"}>
@@ -346,19 +344,19 @@ export default function EvaluationPage() {
           {compareIds.length >= 2 && comparison.data && (
             <div className="space-y-3" data-testid="eval-compare">
               {comparison.data.notes.map((n) => (
-                <p key={n} className="status-review rounded-[12px] px-4 py-2.5 text-[13px]">{n}</p>
+                <p key={n} className="status-review rounded-[4px] px-3 py-2 text-sm">{n}</p>
               ))}
               <CompareBars
                 runs={comparison.data.runs.map((r) => ({ id: r.id, label: `${r.system_name} · ${new Date(r.created_at).toLocaleTimeString()}` }))}
                 rows={comparison.data.rows.filter((r) => Object.values(r.values).every((v) => v === null || (v >= 0 && v <= 1))).slice(0, 10)}
               />
-              <div className="surface-card overflow-x-auto">
-                <table className="data-table ">
-                  <thead>
+              <div className="overflow-x-auto rounded-[6px] border border-[var(--border-subtle)]">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-[var(--bg-panel)] text-xs text-[var(--text-muted)]">
                     <tr>
                       <th className="px-3 py-2 font-medium">Metric</th>
                       {comparison.data.runs.map((r) => (
-                        <th key={r.id} className="px-3 py-2 font-medium">{r.system_name}<br /><span className="font-normal">{formatDateTime(r.created_at)}</span></th>
+                        <th key={r.id} className="px-3 py-2 font-medium">{r.system_name}<br /><span className="font-normal">{new Date(r.created_at).toLocaleString()}</span></th>
                       ))}
                     </tr>
                   </thead>
@@ -430,15 +428,15 @@ function MetricGrid({ metrics, defs }: { metrics: Metrics; defs: Record<string, 
   });
   flat.sort((a, b) => rank(a[0]) - rank(b[0]));
   return (
-    <dl className="surface-card grid grid-cols-2 gap-px overflow-hidden bg-[var(--border-subtle)] @xl:grid-cols-3 @3xl:grid-cols-4">
+    <dl className="grid grid-cols-2 overflow-hidden rounded-[6px] border-l border-t border-[var(--border-subtle)] sm:grid-cols-3 lg:grid-cols-4">
       {flat.map(([k, v]) => {
         const base = k.split(" ")[0];
         const def = defs[base] || defs[base.replace(/_at_\d+$/, "_at_k")];
         const missing = v === null || v === undefined;
         return (
-          <div key={k} className="bg-[var(--bg-surface)] p-4" title={def}>
+          <div key={k} className="border-b border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3" title={def}>
             <dt className="truncate text-xs text-[var(--text-muted)]">{metricLabel(k)}</dt>
-            <dd className={cn("mt-1 tabular-nums", missing ? "text-sm text-[var(--text-muted)]" : "text-[24px] font-semibold tracking-[-0.025em]")}>{fmtMetric(base, v)}</dd>
+            <dd className={cn("mt-1 tabular-nums", missing ? "text-sm text-[var(--text-muted)]" : "text-xl font-bold")}>{fmtMetric(base, v)}</dd>
           </div>
         );
       })}
@@ -453,7 +451,7 @@ function ResultBody({ result, defs, unit }: { result: Result; defs: Record<strin
   return (
     <div className="space-y-4">
       <MetricGrid metrics={result.metrics} defs={defs} />
-      <div className="grid gap-4 @4xl:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         {result.confusion_matrix?.labels?.length ? <ConfusionMatrix {...result.confusion_matrix} /> : null}
         {Array.isArray(c.roc) && c.roc.length > 0 && <CurveChart kind="roc" data={c.roc as Array<{ x: number; y: number }>} />}
         {Array.isArray(c.pr) && c.pr.length > 0 && <CurveChart kind="pr" data={c.pr as Array<{ x: number; y: number }>} />}
@@ -471,7 +469,7 @@ function ResultBody({ result, defs, unit }: { result: Result; defs: Record<strin
       </div>
       {Object.keys(perClass).length > 0 && (
         nested ? (
-          <div className="grid gap-4 @4xl:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             {Object.entries(perClass).map(([group, rows]) => <PerClassTable key={group} title={group === "by_rule" ? "Agreement by rule" : "Agreement by jurisdiction"} rows={rows as Record<string, Record<string, unknown>>} />)}
           </div>
         ) : (
@@ -479,8 +477,8 @@ function ResultBody({ result, defs, unit }: { result: Result; defs: Record<strin
         )
       )}
       {result.warnings.length > 0 && (
-        <div className="rounded-[16px] bg-[var(--status-review-bg)] p-5">
-          <h4 className="mb-2 text-[14px] font-semibold text-[var(--status-review)]">Limitations of this result</h4>
+        <div className="rounded-[6px] border border-dashed border-[var(--border-strong)] p-4">
+          <h4 className="mb-2 text-sm font-semibold">Limitations of this result</h4>
           <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--text-secondary)]">
             {result.warnings.map((w) => <li key={w}>{w}</li>)}
           </ul>
@@ -493,10 +491,10 @@ function ResultBody({ result, defs, unit }: { result: Result; defs: Record<strin
 function PerClassTable({ title, rows }: { title: string; rows: Record<string, Record<string, unknown>> }) {
   const cols = Array.from(new Set(Object.values(rows).flatMap((r) => Object.keys(r))));
   return (
-    <div className="surface-card overflow-x-auto">
-      <table className="data-table ">
-        <caption className="px-4 py-3 text-left text-[14px] font-semibold">{title}</caption>
-        <thead>
+    <div className="overflow-x-auto rounded-[6px] border border-[var(--border-subtle)]">
+      <table className="w-full text-left text-xs">
+        <caption className="px-3 py-2 text-left text-sm font-semibold">{title}</caption>
+        <thead className="bg-[var(--bg-panel)] text-[var(--text-muted)]">
           <tr>
             <th className="px-3 py-2 font-medium">Name</th>
             {cols.map((c) => <th key={c} className="px-3 py-2 font-medium">{c.replace(/_/g, " ")}</th>)}
@@ -529,8 +527,8 @@ function RunResult({ run, defs }: { run: Run; defs: Record<string, string> }) {
   useEffect(() => setTab("summary"), [run.id]);
   return (
     <motion.div key={run.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} className="space-y-4" data-testid="eval-result">
-      <Card padding="none" className="overflow-hidden">
-        <dl className="grid gap-px bg-[var(--border-subtle)] text-sm @xl:grid-cols-2 @4xl:grid-cols-5">
+      <Card className="p-0">
+        <dl className="grid gap-px bg-[var(--border-subtle)] text-sm sm:grid-cols-2 lg:grid-cols-5">
           {[
             ["System", `${run.system_name}`, run.system_version],
             ["Dataset", `${run.dataset?.name ?? "—"} v${run.dataset_version?.version_number ?? "?"}`, run.dataset?.is_synthetic ? "Synthetic data" : "User data"],
@@ -548,10 +546,10 @@ function RunResult({ run, defs }: { run: Run; defs: Record<string, string> }) {
         </dl>
       </Card>
       {sections.length > 0 && (
-        <div className="inline-flex max-w-full gap-0.5 self-start overflow-x-auto rounded-full bg-[var(--fill-secondary)] p-[3px]" role="tablist">
+        <div className="flex gap-1.5 overflow-x-auto" role="tablist">
           {[["summary", "Summary"], ...sections.map(([k]) => [k, SECTION_TITLE[k] || k])].map(([k, label]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-              className={cn("h-8 shrink-0 cursor-pointer rounded-full px-4 text-[13px] font-medium transition-colors", tab === k ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[0_1px_3px_rgba(0,0,0,0.1)] dark:bg-[#5a5a5e]" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]")}>
+              className={cn("shrink-0 rounded-[4px] border px-3 py-1.5 text-sm font-medium", tab === k ? "border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--bg-canvas)]" : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]")}>
               {label}
             </button>
           ))}
@@ -628,31 +626,31 @@ function RunModal({ dataset, catalog, onClose, onDone }: { dataset: Dataset | nu
         <fieldset className="space-y-2">
           <legend className="mb-1 font-medium">Where the predictions come from</legend>
           {dataset.live_evaluators.map((ev) => (
-            <label key={ev} className={cn("flex cursor-pointer gap-3 rounded-[14px] border p-4 transition-colors", mode === ev ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]" : "border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]")}>
-              <input type="radio" name="mode" checked={mode === ev} onChange={() => setMode(ev)} className="mt-0.5" />
+            <label key={ev} className={cn("flex cursor-pointer gap-3 rounded-[4px] border p-3", mode === ev ? "border-[var(--text-primary)]" : "border-[var(--border-subtle)]")}>
+              <input type="radio" name="mode" checked={mode === ev} onChange={() => setMode(ev)} className="mt-0.5 accent-current" />
               <span><b>{EVALUATOR_LABEL[ev]}</b><span className="block text-xs text-[var(--text-muted)]">{catalog?.live_evaluators[ev]}</span></span>
             </label>
           ))}
           {dataset.task_type !== "cad_extraction" && (
-            <label className={cn("flex cursor-pointer gap-3 rounded-[14px] border p-4 transition-colors", mode === "uploaded" ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]" : "border-[var(--border-subtle)] hover:bg-[var(--bg-hover)]")}>
-              <input type="radio" name="mode" checked={mode === "uploaded"} onChange={() => setMode("uploaded")} className="mt-0.5" />
+            <label className={cn("flex cursor-pointer gap-3 rounded-[4px] border p-3", mode === "uploaded" ? "border-[var(--text-primary)]" : "border-[var(--border-subtle)]")}>
+              <input type="radio" name="mode" checked={mode === "uploaded"} onChange={() => setMode("uploaded")} className="mt-0.5 accent-current" />
               <span><b>Use predictions from a file</b><span className="block text-xs text-[var(--text-muted)]">{embedded ? "This dataset already contains predictions, or you can upload a separate file matched by id." : "Upload a CSV or JSON file with an id column and the predicted values."}</span></span>
             </label>
           )}
         </fieldset>
         {mode === "uploaded" && (
-          <div className="grid gap-3 @xl:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <Input placeholder="Model or system name" value={systemName} onChange={(e) => setSystemName(e.target.value)} />
             <Input placeholder="Version" value={systemVersion} onChange={(e) => setSystemVersion(e.target.value)} />
             {dataset.task_type === "classification" && labels.length === 2 && (
-              <label className="@xl:col-span-2">
+              <label className="sm:col-span-2">
                 <span className="mb-1 block font-medium">Which label counts as “positive”?</span>
                 <Select className="w-full" value={positive} onChange={(e) => setPositive(e.target.value)}>
                   {labels.map((l) => <option key={l} value={l}>{l}</option>)}
                 </Select>
               </label>
             )}
-            <label className="@xl:col-span-2">
+            <label className="sm:col-span-2">
               <span className="mb-1 block font-medium">Predictions file {embedded ? "(optional)" : ""}</span>
               <input type="file" accept=".csv,.json" onChange={(e) => setFile(e.target.files?.[0] || null)} className="block w-full text-sm" />
             </label>
@@ -717,7 +715,7 @@ function UploadModal({ open, catalog, onClose, onDone }: { open: boolean; catalo
           {Object.entries(catalog?.tasks || {}).filter(([k]) => k !== "cad_extraction").map(([k, t]) => <option key={k} value={k}>{t.title}</option>)}
         </Select>
         {spec && (
-          <div className="rounded-[12px] bg-[var(--bg-panel)] p-4 text-xs">
+          <div className="rounded-[4px] bg-[var(--bg-panel)] p-3 text-xs">
             <p className="text-[var(--text-secondary)]">{spec.plain}</p>
             <p className="mt-2"><b>Required fields:</b> {spec.required.join(", ")}{spec.prediction_fields.length ? ` · predictions: ${spec.prediction_fields.join(", ")}` : ""}</p>
             <pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-[11px] text-[var(--text-muted)]">{JSON.stringify(spec.example)}</pre>
@@ -743,7 +741,7 @@ function LabelCheck({ dataset, onDone }: { dataset: Dataset; onDone: () => void 
   const [who, setWho] = useState("");
   const [how, setHow] = useState("");
   const [status, setStatus] = useState("EXPERT_VERIFIED");
-  if (!open) return <button className="cursor-pointer text-xs font-medium text-[var(--accent-primary)] hover:underline" onClick={() => setOpen(true)}>Record label check</button>;
+  if (!open) return <button className="text-xs underline underline-offset-2" onClick={() => setOpen(true)}>Record label check</button>;
   const save = async () => {
     try {
       await apiFetch(`/api/evaluation/datasets/${dataset.id}/versions/${dataset.latest_version!.id}/label-verification`, {

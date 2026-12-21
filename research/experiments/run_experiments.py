@@ -37,7 +37,9 @@ from app.compliance.seed_rules import INITIAL_RULES  # noqa: E402
 from app.evaluation import metrics as M  # noqa: E402
 from app.rase_extraction.heuristic import extract as heuristic_extract  # noqa: E402
 from app.rase_extraction.llm import extract_with_llm, llm_available  # noqa: E402
-from app.rase_extraction.metrics import rase_extraction_metrics  # noqa: E402
+from app.rase_extraction.metrics import clause_match, rase_extraction_metrics  # noqa: E402
+from app.rase_extraction import active_learning as AL  # noqa: E402
+from app.evaluation import stats as ST  # noqa: E402
 
 BENCH = BACKEND / "app" / "evaluation" / "benchmarks"
 OUT = ROOT / "research" / "results"
@@ -102,6 +104,10 @@ def e1_extraction() -> Dict[str, Any]:
             res = rase_extraction_metrics(rows)
             res["metrics"]["latency_mean_ms"] = round(sum(t) / len(t), 3)
             res["n"] = len(records)
+            items = res.get("per_item") or []
+            f1 = lambda xs: (2 * sum(x["tp"] for x in xs) / d) if (d := 2 * sum(x["tp"] for x in xs) + sum(x["fp"] + x["fn"] for x in xs)) else None
+            res["ci"] = {"clause_f1": ST.bootstrap(items, f1),
+                         "structural_similarity": ST.bootstrap(items, lambda xs: sum(x["structural_similarity"] for x in xs) / len(xs))}
             out[f"{split}/{system}"] = res
     return out
 
@@ -125,7 +131,8 @@ def e2_checking() -> Dict[str, Any]:
                                    "note": r.get("note"), "engine": ev["description"]})
         res = M.compliance_decision_metrics(rows)
         out[label] = {"n": len(rows), "metrics": res["metrics"], "mismatches": mismatches,
-                      "status_distribution": dict(Counter(r["expected_status"] for r in rows))}
+                      "status_distribution": dict(Counter(r["expected_status"] for r in rows)),
+                      "rates": ST.decision_rates(rows), "confusion_matrix": res["confusion_matrix"]}
     # drawing-based end-to-end cases (DXF parsing + engine)
     try:
         from app.evaluation.service import _params_from_parsed, _parse_drawing
@@ -139,12 +146,18 @@ def e2_checking() -> Dict[str, Any]:
                 cache[f] = _params_from_parsed(_parse_drawing(f))
             ev = run_case(r, cache[f])
             rows.append({"case_id": r["case_id"], "rule_code": r["rule_code"], "jurisdiction": r.get("jurisdiction"),
-                         "expected_status": r["expected_status"], "predicted_status": ev["status"]})
+                         "drawing": f, "expected_status": r["expected_status"], "predicted_status": ev["status"],
+                         "engine": ev["description"], "note": r.get("note")})
         res = M.compliance_decision_metrics(rows)
         dis = [r for r in rows if r["expected_status"] != r["predicted_status"]]
         out["drawings_end_to_end"] = {"n": len(rows), "drawings": len(cache), "metrics": res["metrics"],
                                       "disagreements": len(dis),
-                                      "disagreements_that_are_abstentions": sum(1 for r in dis if r["predicted_status"] in ("NEEDS REVIEW", "NOT DETECTED"))}
+                                      "disagreements_that_are_abstentions": sum(1 for r in dis if r["predicted_status"] in ("NEEDS REVIEW", "NOT DETECTED")),
+                                      "rates": ST.decision_rates(rows),
+                                      "kappa_ci": ST.bootstrap(rows, lambda rs: M.compliance_decision_metrics(rs)["metrics"]["cohens_kappa"]),
+                                      "confusion_matrix": res["confusion_matrix"],
+                                      "error_analysis": [{k: r[k] for k in ("case_id", "drawing", "rule_code", "expected_status",
+                                                                            "predicted_status", "engine", "note")} for r in dis]}
     except Exception as exc:  # pragma: no cover - reported, not hidden
         out["drawings_end_to_end"] = {"error": str(exc)}
     out["real_plans"] = e2_real_plans()
@@ -173,7 +186,8 @@ def e2_real_plans() -> Dict[str, Any]:
         if isinstance(r.get("reference_value"), (int, float)) and isinstance(ev.get("measured_value"), (int, float)):
             abs_err.append(abs(ev["measured_value"] - r["reference_value"]))
     res = M.compliance_decision_metrics(rows)
-    return {"n": len(rows), "drawings": len(cache), "metrics": res["metrics"],
+    return {"n": len(rows), "drawings": len(cache), "metrics": res["metrics"], "rates": ST.decision_rates(rows),
+            "confusion_matrix": res["confusion_matrix"],
             "measurement_mae": round(sum(abs_err) / len(abs_err), 4) if abs_err else None}
 
 
@@ -263,6 +277,111 @@ def e3_properties() -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# E4  Progressive active learning (base paper Sec. III-C, adapted without fine-tuning)
+# ---------------------------------------------------------------------------
+
+E4_BATCH = 4          # drafts an expert reviews per round
+E4_SEEDS = 20         # ties in confidence and the random strategy are averaged over seeds
+
+
+def _e4_run(pool: List[Dict[str, Any]], test: List[Dict[str, Any]], strategy: str, seed: int) -> Dict[str, Any]:
+    import random
+
+    rng = random.Random(seed)
+    remaining = list(pool)
+    bank: List[Dict[str, Any]] = []
+    curve, corrections = [], []
+    lex: Dict[str, Any] = {}
+    while True:
+        ev = AL.evaluate_learner(test, lex)
+        curve.append({"round": len(curve), "reviewed": len(bank), "lexicon": len(lex),
+                      "clause_f1": ev["metrics"]["clause_f1"], "exact_rule_rate": ev["metrics"]["exact_rule_rate"],
+                      "structural_similarity": ev["metrics"]["structural_similarity"]})
+        if not remaining:
+            break
+        scored = []
+        for r in remaining:
+            pred = AL.extract_with_lexicon(r["text"], lex)["rase"]
+            conf = AL.confidence(r["text"], pred)["score"]
+            needs_fix = not clause_match(pred, r["gold_rase"])["exact"]
+            scored.append((conf, rng.random(), r, needs_fix))
+        if strategy == "paper_high_first":
+            scored.sort(key=lambda t: (-t[0], t[1]))
+        elif strategy == "uncertainty_first":
+            scored.sort(key=lambda t: (t[0], t[1]))
+        else:
+            scored.sort(key=lambda t: t[1])
+        batch = scored[:E4_BATCH]
+        corrections.append(sum(1 for b in batch if b[3]))
+        for _, _, r, _ in batch:  # the simulated expert returns the reference annotation
+            bank.append({"text": r["text"], "rase": r["gold_rase"]})
+            remaining.remove(r)
+        lex = AL.learn_lexicon(bank)
+    return {"curve": curve, "corrections_per_round": corrections}
+
+
+def e4_active_learning() -> Dict[str, Any]:
+    path = BENCH / "rase_phrasing_variants.json"
+    if not path.exists():
+        return {"skipped": "rase_phrasing_variants.json not found"}
+    recs = json.loads(path.read_text())["records"]
+    pool = [r for r in recs if r["split"] == "pool"]
+    test = [r for r in recs if r["split"] == "test"]
+    out: Dict[str, Any] = {"pool": len(pool), "test": len(test), "batch": E4_BATCH, "seeds": E4_SEEDS, "strategies": {}}
+    for strategy in ("paper_high_first", "uncertainty_first", "random"):
+        runs = [_e4_run(pool, test, strategy, seed) for seed in range(E4_SEEDS)]
+        rounds = len(runs[0]["curve"])
+        curve = []
+        for i in range(rounds):
+            pts = [r["curve"][i] for r in runs]
+            curve.append({"round": i, "reviewed": pts[0]["reviewed"],
+                          **{k: AL.mean([p[k] for p in pts]) for k in ("clause_f1", "exact_rule_rate", "structural_similarity", "lexicon")}})
+        f1s = [c["clause_f1"] for c in curve]
+        # rounds needed to reach 90 % of the final F1 (lower = learns faster)
+        target = 0.9 * f1s[-1]
+        reach = next((c["round"] for c in curve if c["clause_f1"] >= target), None)
+        corr = [sum(r["corrections_per_round"]) for r in runs]
+        out["strategies"][strategy] = {"curve": curve, "area_under_f1_curve": AL.mean(f1s),
+                                      "rounds_to_90pct_of_final": reach,
+                                      "drafts_needing_correction": AL.mean(corr), "reviewed_total": len(pool)}
+    # Does the proxy confidence separate correct from incorrect drafts? (before any learning)
+    base = AL.evaluate_learner(pool + test, {})
+    full = AL.evaluate_learner(test, AL.learn_lexicon([{"text": r["text"], "rase": r["gold_rase"]} for r in pool]))
+    out["confidence_pools_before_learning"] = base["pools"]
+    out["confidence_pools_after_learning_test"] = full["pools"]
+    errors = []
+    lex = AL.learn_lexicon([{"text": r["text"], "rase": r["gold_rase"]} for r in pool])
+    for r in test:
+        pred = AL.extract_with_lexicon(r["text"], lex)["rase"]
+        if not clause_match(pred, r["gold_rase"])["exact"]:
+            errors.append({"id": r["id"], "text": r["text"], "conf_pool": AL.confidence(r["text"], pred)["pool"],
+                           "predicted_params": [c["param"] for c in pred["requirements"]]})
+    out["remaining_errors_after_learning"] = errors
+    return out
+
+
+def dataset_fingerprints() -> Dict[str, Any]:
+    """SHA-256 of every input file, so a reader can tell whether a rerun used the same data."""
+    import hashlib
+
+    files = sorted(BENCH.glob("*.json")) + [p for p in (HELD_OUT, REAL_CASES) if p.exists()]
+    files += sorted((ROOT / "sample-data").glob("**/*.dxf")) + sorted(REAL_DRAWINGS.glob("*.dxf"))
+    return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()[:16] for p in files}
+
+
+def environment() -> Dict[str, Any]:
+    import importlib.metadata as md
+
+    pkgs = {}
+    for name in ("fastapi", "sqlalchemy", "ezdxf", "networkx", "scipy", "numpy", "scikit-learn"):
+        try:
+            pkgs[name] = md.version(name)
+        except md.PackageNotFoundError:
+            pkgs[name] = None
+    return {"python": platform.python_version(), "platform": platform.platform(), "machine": platform.machine(),
+            "cpu_count": os.cpu_count(), "packages": pkgs,
+            "seeds": {"bootstrap": ST.BOOTSTRAP_SEED, "bootstrap_samples": ST.BOOTSTRAP_SAMPLES, "e4": f"0..{E4_SEEDS - 1}"}}
+
 
 def git_commit() -> str:
     try:
@@ -306,9 +425,91 @@ def markdown(res: Dict[str, Any]) -> str:
     for k, items in mm.items():
         for i in items:
             L.append(f"- {k} {i['case_id']}: expected {i['expected']}, got {i['got']} ({i['note']})")
+    L += ["", "## Intervals and safety rates (95%)", "",
+          "Abstentions (NEEDS REVIEW, NOT DETECTED) are counted separately and never as PASS or FAIL. "
+          "Intervals: Wilson for rates, percentile bootstrap for F1 and κ; none is shown below 10 items.", "",
+          "| Case set | n | Agreement | False PASS rate | Unsafe PASS rate | False FAIL rate | Abstention rate |", "|---|---|---|---|---|---|---|"]
+    for k, v in res["E2_checking"].items():
+        rt = v.get("rates")
+        if not rt:
+            continue
+        L.append(f"| {k} | {v['n']} | {ST.fmt_ci(rt['agreement'])} | {ST.fmt_ci(rt['false_pass_rate'])} | {ST.fmt_ci(rt['unsafe_pass_rate'])} | "
+                 f"{ST.fmt_ci(rt['false_fail_rate'])} | {ST.fmt_ci(rt['abstention_rate'])} |")
+    if d.get("kappa_ci"):
+        L.append(f"\nDrawing cases, Cohen's κ: {ST.fmt_ci(d['kappa_ci'], pct=False)}.")
+    for k, v in res["E1_extraction"].items():
+        ci = (v.get("ci") or {}).get("clause_f1")
+        if ci:
+            L.append(f"E1 {k}, clause F1: {ST.fmt_ci(ci, pct=False)}.")
+    L.append("")
+    if d.get("confusion_matrix"):
+        cm = d["confusion_matrix"]
+        L += ["### Drawing cases: confusion matrix (rows = expected, columns = predicted)", "",
+              "| | " + " | ".join(cm["labels"]) + " |", "|---|" + "---|" * len(cm["labels"])]
+        for lab, row in zip(cm["labels"], cm["matrix"]):
+            L.append(f"| **{lab}** | " + " | ".join(str(x) for x in row) + " |")
+        L.append("")
+    if d.get("error_analysis"):
+        meta = {r["drawing_file"]: r for r in load("cad_extraction_benchmark.json")}
+        per = Counter(e["drawing"] for e in d["error_analysis"])
+        L += ["### Error analysis: every drawing-case disagreement", "",
+              "By drawing: " + "; ".join(f"{f}: {n} (units: {meta.get(f, {}).get('drawing_units', '?')}, labels: "
+                                        f"{meta.get(f, {}).get('label_placement', '?')})" for f, n in per.most_common()) + ".", "",
+              "| Case | Drawing | Rule | Expected | Predicted | Why (engine) |", "|---|---|---|---|---|---|"]
+        for e in d["error_analysis"]:
+            why = (e.get("engine") or "").replace("|", "/")
+            why = why if len(why) <= 160 else why[:157] + "…"
+            L.append(f"| {e['case_id']} | {e['drawing']} | {e['rule_code']} | {e['expected_status']} | {e['predicted_status']} | {why} |")
+        L.append("")
     L += ["", "## E3 · Safety, robustness and explainability properties", "", "| Property | Checks | Violations |", "|---|---|---|"]
     for k, v in res["E3_properties"]["checks"].items():
         L.append(f"| {k.replace('_', ' ')} | {v['checked']} | {len(v['violations'])} |")
+    e4 = res.get("E4_active_learning") or {}
+    L += ["", "## E4 · Progressive active learning (base paper Sec. III-C, without fine-tuning)", ""]
+    if "skipped" in e4 or not e4:
+        L.append(f"Skipped: {e4.get('skipped', 'not run')}")
+    else:
+        L += [f"Synthetic phrasing-variant set: {e4['pool']} pool clauses (reviewed by a simulated expert, {e4['batch']} per round) and "
+              f"{e4['test']} test clauses never shown to the learner. Averaged over {e4['seeds']} seeds. The rule-based converter learns "
+              "new words from each approved rule (no model weights change).", "",
+              "| Strategy | F1 before | F1 after all rounds | Mean F1 over rounds | Rounds to 90 % of final | Reviewed drafts that needed correction |",
+              "|---|---|---|---|---|---|"]
+        names = {"paper_high_first": "Review High-confidence first (base paper)", "uncertainty_first": "Review Low-confidence first (ours)",
+                 "random": "Random order"}
+        for k, v in e4["strategies"].items():
+            c = v["curve"]
+            L.append(f"| {names.get(k, k)} | {fmt(c[0]['clause_f1'])} | {fmt(c[-1]['clause_f1'])} | {fmt(v['area_under_f1_curve'])} | "
+                     f"{fmt(v['rounds_to_90pct_of_final'])} | {fmt(v['drafts_needing_correction'])} of {v['reviewed_total']} |")
+        L += ["", "Clause F1 on the test clauses after each round:", "",
+              "| Round | Reviewed | " + " | ".join(names.get(k, k) for k in e4["strategies"]) + " |",
+              "|---|---|" + "---|" * len(e4["strategies"])]
+        rounds = len(next(iter(e4["strategies"].values()))["curve"])
+        for i in range(rounds):
+            row = [str(i), str(next(iter(e4["strategies"].values()))["curve"][i]["reviewed"])]
+            row += [fmt(v["curve"][i]["clause_f1"]) for v in e4["strategies"].values()]
+            L.append("| " + " | ".join(row) + " |")
+        b, a = e4["confidence_pools_before_learning"], e4["confidence_pools_after_learning_test"]
+        L += ["", "Does the confidence estimate separate good drafts from bad ones? (exact-rule rate inside each pool)", "",
+              "| When | High pool (n, exact) | Low pool (n, exact) |", "|---|---|---|",
+              f"| Before learning, all clauses | {b['HIGH']['n']}, {fmt(b['HIGH']['exact_rate'])} | {b['LOW']['n']}, {fmt(b['LOW']['exact_rate'])} |",
+              f"| After learning, test clauses | {a['HIGH']['n']}, {fmt(a['HIGH']['exact_rate'])} | {a['LOW']['n']}, {fmt(a['LOW']['exact_rate'])} |", ""]
+        if e4["remaining_errors_after_learning"]:
+            L.append("Errors left after learning from the whole pool:")
+            for e in e4["remaining_errors_after_learning"]:
+                L.append(f"- {e['id']} ({e['conf_pool']} pool): “{e['text']}” → predicted {e['predicted_params'] or 'nothing'}")
+            L.append("")
+        L += ["The simulated expert returns the reference annotation, so this measures how fast the converter can learn, "
+              "not how accurate a real expert is. Real expert-reviewed clauses are needed before reporting it as a result.", ""]
+    env = res.get("environment") or {}
+    L += ["", "## Reproducibility", "",
+          f"Python {env.get('python')} on {env.get('platform')} ({env.get('cpu_count')} CPUs). Packages: "
+          + ", ".join(f"{k} {v}" for k, v in (env.get('packages') or {}).items() if v) + ".",
+          f"Seeds: bootstrap {env.get('seeds', {}).get('bootstrap')} ({env.get('seeds', {}).get('bootstrap_samples')} resamples); "
+          f"E4 seeds {env.get('seeds', {}).get('e4')}. No step uses the network unless an LLM key is configured.", "",
+          "```bash", "cd backend && pip install -r requirements.txt", "python ../research/experiments/run_experiments.py", "```", "",
+          "Input files (SHA-256, first 16 hex characters):", ""]
+    for f, h in (res.get("datasets") or {}).items():
+        L.append(f"- `{f}` `{h}`")
     L += ["", "## Honest limits", "",
           "- Case sets are hand-written from the rule text and synthetic drawings; none come from real approved plans.",
           "- Andhra Pradesh rules are transcribed from a secondary copy of G.O.Ms.No.119 and are marked NEEDS REVIEW; later amendments were not checked.",
@@ -322,6 +523,9 @@ def main() -> None:
     res["E1_extraction"] = e1_extraction()
     res["E2_checking"] = e2_checking()
     res["E3_properties"] = e3_properties()
+    res["E4_active_learning"] = e4_active_learning()
+    res["datasets"] = dataset_fingerprints()
+    res["environment"] = environment()
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "results.json").write_text(json.dumps(res, indent=1, default=str))
     (OUT / "RESULTS.md").write_text(markdown(res))

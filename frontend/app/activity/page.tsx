@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock, History, ShieldCheck, FileCode2, FileDown, Wrench, UserCheck, FolderKanban } from "lucide-react";
+import { Clock, History } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { ProjectRequiredGate } from "@/components/ProjectRequiredGate";
 import {
@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/primitives";
 import { useActiveProject } from "@/hooks/useActiveProject";
 import { apiFetch } from "@/lib/api";
-import { formatDate, humanize } from "@/lib/format";
 
 export default function ActivityPage() {
   const { activeProject, projectId, projectsLoading } = useActiveProject();
@@ -33,79 +32,51 @@ export default function ActivityPage() {
     enabled: Boolean(projectId),
   });
 
-  const groups: Array<{ day: string; items: NonNullable<typeof activity> }> = [];
-  (activity ?? []).forEach((a) => {
-    const day = formatDate(a.created_at);
-    const g = groups[groups.length - 1];
-    if (g && g.day === day) g.items.push(a);
-    else groups.push({ day, items: [a] });
-  });
-
-  const iconFor = (t: string) => {
-    const k = t.toUpperCase();
-    if (k.includes("COMPLIANCE")) return ShieldCheck;
-    if (k.includes("DRAWING") || k.includes("UPLOAD") || k.includes("SAMPLE")) return FileCode2;
-    if (k.includes("REPORT")) return FileDown;
-    if (k.includes("CORRECTION")) return Wrench;
-    if (k.includes("REVIEW") || k.includes("VERIF")) return UserCheck;
-    if (k.includes("PROJECT")) return FolderKanban;
-    return Clock;
-  };
-
   return (
     <AppShell>
-      <div className="flex flex-col gap-8">
+      <div className="space-y-5">
         <PageHeader
           title="Activity History"
-          icon={<History />}
-          subtitle="Every action taken on this project, newest first, shown in your local time."
-          badge={activeProject && <Badge variant="neutral">{activeProject.name}</Badge>}
+          subtitle="Chronological UTC-stored audit trail displayed in your local timezone"
+          badge={
+            activeProject && <Badge variant="info">{activeProject.name}</Badge>
+          }
         />
 
         <ProjectRequiredGate loading={projectsLoading} project={activeProject}>
-          {() =>
-            !activity?.length ? (
-              <EmptyState
-                icon={<History />}
-                title="No activity recorded"
-                description="Drawing uploads, compliance runs, reviews and reports will appear here as they happen."
-              />
-            ) : (
-              <div className="flex flex-col gap-8">
-                {groups.map((g) => (
-                  <section key={g.day}>
-                    <h2 className="mb-3 text-[13px] font-semibold text-[var(--text-secondary)]">{g.day}</h2>
-                    <Card padding="none">
-                      <ol>
-                        {g.items.map((a, i) => {
-                          const Icon = iconFor(a.action_type);
-                          return (
-                            <li key={a.id} className="relative flex gap-4 px-5 py-4 sm:px-6">
-                              {i < g.items.length - 1 && (
-                                <span className="absolute left-[39px] top-12 bottom-0 w-px bg-[var(--border-subtle)] sm:left-[43px]" aria-hidden />
-                              )}
-                              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-primary)]">
-                                <Icon className="h-4 w-4" />
-                              </span>
-                              <div className="min-w-0 flex-1 pt-0.5">
-                                <p className="text-[14px] leading-6">{a.description}</p>
-                                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                                  {humanize(a.action_type)} ·{" "}
-                                  <time dateTime={a.created_at}>
-                                    {new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit" }).format(new Date(a.created_at))}
-                                  </time>
-                                </p>
-                              </div>
-                            </li>
-                          );
-                        })}
-                      </ol>
-                    </Card>
-                  </section>
-                ))}
-              </div>
-            )
-          }
+          {() => (
+            <Card>
+              {!activity?.length ? (
+                <EmptyState
+                  icon={<History className="h-5 w-5" />}
+                  title="No Activity Recorded"
+                  description="Actions such as drawing uploads, compliance runs, and reviews appear here chronologically."
+                />
+              ) : (
+                <div className="space-y-3">
+                  {activity.map((a) => (
+                    <div
+                      key={a.id}
+                      className="surface-panel flex items-start justify-between gap-4 p-3.5 text-xs"
+                    >
+                      <div className="flex items-start gap-3">
+                        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
+                        <div>
+                          <div className="font-semibold text-[var(--text-primary)]">
+                            {a.description}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                            {new Date(a.created_at).toLocaleString()}
+                          </div>
+                        </div>
+                      </div>
+                      <Badge variant="neutral">{a.action_type}</Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          )}
         </ProjectRequiredGate>
       </div>
     </AppShell>

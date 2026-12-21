@@ -9,7 +9,7 @@ users. The software cannot produce those.
 
 | A jury will ask | What you can show today |
 |---|---|
-| What is new compared with the base paper? | The base paper extracts RASE tags with LLMs and stops. We **execute** RASE rules, with a safety guarantee (missing or doubtful data never passes) and a trace for every verdict. |
+| What is new compared with the base paper? | The base paper extracts RASE tags with LLMs and stops. We follow its method on Indian rules, reproduce its human-in-the-loop learning cycle without paid fine-tuning (E4), and **execute** RASE rules on drawings, with a safety guarantee (missing or doubtful data never passes) and a trace for every verdict. |
 | Does it work? | A live demo on an Andhra Pradesh project; 49 backend tests and 2 new end-to-end tests; experiments E1–E3 with zero unsafe passes and zero property violations |
 | Why trust it? | Every verdict shows which clause decided it, the measured value, the required value and the gazette reference; the AI explains but cannot change a verdict |
 | Is it local? | Andhra Pradesh Building Rules 2017 encoded; Guntur, Vijayawada, Visakhapatnam, Tirupati and Amaravati in the selector |
@@ -65,6 +65,10 @@ Even eight people give you a real result table and quotes for the presentation.
    AP-CORR-01: "Applies because it is an individual residence. Requires 1.0 m. Measured 0.9 m. Fails. Source: Table-9."
 4. **Safety (30 s):** show a NOT DETECTED finding: "If we cannot measure something, we never say PASS."
 5. **Rule Studio (60 s):** paste a new clause, convert it, fix one value, test it, show the trace, explain admin approval.
+   Then scroll to **4. Learn from reviews**: show the learned words and the accuracy chart, and say in one line how this
+   is the base paper's progressive active learning without fine-tuning ([BASE_PAPER_ALIGNMENT.md](BASE_PAPER_ALIGNMENT.md)).
+   Then open **Rule Register**: show a rule beside its official text and the checklist, and say "no rule is marked
+   verified until a named reviewer confirms it against the gazette; today none is, and the screen says so".
 6. **Evidence (60 s):** the results table (E1–E3, the user study) and the paper.
 7. **Close (15 s):** "We continued the base paper's future work: from reading rules to checking buildings, explainably."
 

@@ -215,6 +215,22 @@ runs return `is_held_out_test`; chat responses return `safety_flags`; GIS respon
 | POST | `/api/rule-studio/drafts/{id}/approve` | Admin only; needs source document and clause; creates a versioned rule marked NEEDS REVIEW |
 | POST | `/api/rule-studio/drafts/{id}/reject` | Reject with notes |
 | GET | `/api/rule-studio/drafts/{id}/export` | The draft as YAML |
+| GET | `/api/rules/verification-audit` | Every active rule with its verification status and evidence completeness; VERIFIED rules that lack evidence |
+| GET | `/api/rules/{id}` | One rule with its 12-item verification checklist, matching passages of the uploaded official document, and version history |
+| PATCH | `/api/rules/{id}/evidence` | Admin only. Authority, page, official URL or uploaded copy, effective / amendment / superseded dates, official clause text. Changing evidence on a VERIFIED rule withdraws the verification |
+| POST | `/api/rules/{id}/verify` | Admin only. Reviewer name, qualification, amendments-checked-through date and confirmation; refused with the list of missing items until every checklist item holds |
+| POST | `/api/rules/{id}/unverify` | Admin only. Withdraw a verification with a reason |
+| GET | `/api/rule-studio/drafts?order=low_first&pool=LOW` | Review queue: `order` = `newest`, `low_first`, `high_first` (drafts still under review first); `pool` = `HIGH` or `LOW` |
+| POST | `/api/rule-studio/structure` | Headings, numbered clauses and tables in pasted text, with the rule-like sentences and their clause paths |
+| GET | `/api/rule-studio/active-learning` | Learning-loop status: round, approved examples, learned words, pending pools, expert-correction statistics, round history |
+| POST | `/api/rule-studio/active-learning/rounds` | Admin only. Close a round: learn from approved rules, re-draft untouched Low-pool drafts, score the learner on the reference sets |
+| GET | `/api/rule-studio/active-learning/training-pairs.jsonl` | Approved pairs in chat fine-tuning format (base paper, Algorithm 2) |
+| GET | `/api/rule-studio/export-document?status=APPROVED` | All drafts as one nested YAML document (document → clause → RASE tags); `status` may be `ALL` |
+
+`POST /api/rule-studio/extract` also accepts `use_structure` (default `true`): when the text has rule numbers,
+sub-clauses or tables, each draft's clause reference is filled from them. Every draft returned now carries
+`confidence`, `confidence_pool`, `confidence_signals`, `original_rase` (the machine prediction, never overwritten),
+`edited_by_expert`, `learning_round` and `examples_used`.
 
 Rules created through `POST /api/rules` may include `rase_spec`, which is validated. Every compliance finding now
 includes `decision_trace`.

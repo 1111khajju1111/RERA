@@ -39,7 +39,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-5 right-5 z-[80] flex w-[calc(100vw-2.5rem)] max-w-sm flex-col gap-2"
+        className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2"
       >
         <AnimatePresence>
           {toasts.map((t) => (
@@ -48,7 +48,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.96 }}
-              className="flex items-start gap-3 rounded-[16px] border border-[var(--border-subtle)] bg-[var(--glass)] p-4 shadow-[var(--shadow-popover)] backdrop-blur-xl"
+              className="surface-card flex items-start gap-3 p-3.5 shadow-xl"
             >
               {t.variant === "success" && (
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--status-pass)]" />
@@ -60,18 +60,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                <p className="text-xs font-semibold text-[var(--text-primary)]">
                   {t.title}
                 </p>
                 {t.description && (
-                  <p className="mt-0.5 text-[13px] leading-5 text-[var(--text-secondary)]">
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                     {t.description}
                   </p>
                 )}
               </div>
               <button
                 onClick={() => dismissToast(t.id)}
-                className="cursor-pointer rounded-full p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3.5 w-3.5" />

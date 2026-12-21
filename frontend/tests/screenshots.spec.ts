@@ -40,11 +40,9 @@ test("final enhancement screenshots", async ({ page }, info) => {
   await page.getByTestId("city-selector").selectOption({ index: 1 });
   await page.getByTestId("project-create-form").getByRole("button", { name: "Create project" }).click();
   await page.waitForURL(/\/projects\/.+/);
-  await page.goto("/drawings");
-  await page.getByTestId("drawing-file-input").setInputFiles(require("path").resolve(__dirname, "../../sample-data/sample_noncompliant_residence.dxf"));
-  await expect(page.getByText("sample_noncompliant_residence.dxf").first()).toBeVisible({ timeout: 30_000 });
-  await page.goto("/compliance");
-  await page.getByRole("button", { name: /Run Compliance Audit/ }).first().click();
+  await page.getByRole("button", { name: "Load Violation Sample" }).click();
+  await page.getByRole("button", { name: "Compliance Audit" }).first().click();
+  await page.getByRole("button", { name: /Run Compliance Audit/ }).click();
   const btn = page.getByTestId("confirm-threshold-UDCPR-COV-01");
   await expect(btn).toBeVisible({ timeout: 20_000 });
   const card = page.locator("[data-status]", { has: btn }).first();

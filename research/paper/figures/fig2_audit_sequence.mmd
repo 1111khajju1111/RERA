@@ -1,0 +1,25 @@
+sequenceDiagram
+  actor U as Auditor
+  participant W as Web app (Next.js)
+  participant API as API (FastAPI)
+  participant CAD as CAD parser
+  participant ENG as RASE engine
+  participant DB as PostgreSQL
+  U->>W: Create project (State, city, occupancy)
+  W->>API: POST /api/projects
+  U->>W: Upload DXF
+  W->>API: POST /api/uploads/project/{id} (validated)
+  API->>CAD: parse, detect units, rooms, setbacks
+  CAD-->>API: measurements with confidence and source entity
+  API->>DB: store measurements
+  U->>W: Run audit
+  W->>API: POST /api/compliance/project/{id}/run
+  API->>DB: load rules for the project's jurisdiction
+  API->>ENG: evaluate each rule
+  ENG-->>API: status + clause-by-clause trace
+  API->>DB: store run and findings
+  W-->>U: findings with "Why this result?"
+  U->>W: correct an uncertain measurement
+  W->>API: POST /api/compliance/project/{id}/review, then run again
+  API-->>W: changed findings
+  U->>W: export report

@@ -189,7 +189,7 @@ export function GisMapViewer({
 
     const marker = new maplibregl.Marker({
       draggable: true,
-      color: "#0071e3",
+      color: "#FFFFFF",
     })
       .setLngLat([initLon, initLat])
       .addTo(map);
@@ -312,7 +312,7 @@ export function GisMapViewer({
       {
         id: "osm-roads-line",
         type: "line",
-        paint: { "line-color": "#ff9500", "line-width": 2.4, "line-opacity": 0.85 },
+        paint: { "line-color": "#BDBDBD", "line-width": 2.2, "line-opacity": 0.85 },
         visible: showRoads,
       },
     ]);
@@ -339,13 +339,13 @@ export function GisMapViewer({
       {
         id: "osm-buildings-fill",
         type: "fill",
-        paint: { "fill-color": "#8e8e93", "fill-opacity": 0.3 },
+        paint: { "fill-color": "#777777", "fill-opacity": 0.35 },
         visible: showBuildings,
       },
       {
         id: "osm-buildings-outline",
         type: "line",
-        paint: { "line-color": "#636366", "line-width": 1 },
+        paint: { "line-color": "#BDBDBD", "line-width": 1 },
         visible: showBuildings,
       },
     ]);
@@ -359,13 +359,13 @@ export function GisMapViewer({
       {
         id: "footprint-fill",
         type: "fill",
-        paint: { "fill-color": "#0071e3", "fill-opacity": opacity },
+        paint: { "fill-color": "#FFFFFF", "fill-opacity": opacity },
         visible: showFootprint,
       },
       {
         id: "footprint-outline",
         type: "line",
-        paint: { "line-color": "#0058b0", "line-width": 2.5 },
+        paint: { "line-color": "#FFFFFF", "line-width": 2.5 },
         visible: showFootprint,
       },
     ]);
@@ -390,7 +390,7 @@ export function GisMapViewer({
         type: "circle",
         paint: {
           "circle-radius": 7,
-          "circle-color": "#ff3b30",
+          "circle-color": "#FFFFFF",
           "circle-stroke-width": 2,
           "circle-stroke-color": "#ffffff",
         },
@@ -487,250 +487,336 @@ export function GisMapViewer({
     ]
   );
 
-  const slider = (
-    label: string,
-    value: number,
-    set: (n: number) => void,
-    min: number,
-    max: number,
-    step: number,
-    shown: string
-  ) => (
-    <label className="flex flex-col gap-1.5">
-      <span className="flex justify-between text-[13px]">
-        <span className="text-[var(--text-secondary)]">{label}</span>
-        <span className="font-medium tabular-nums">{shown}</span>
-      </span>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => set(Number(e.target.value))} className="w-full" />
-    </label>
-  );
-
-  const layerToggle = (label: string, checked: boolean, set: (b: boolean) => void, swatch: string, count?: number) => (
-    <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-[13px] hover:bg-[var(--bg-hover)]">
-      <span className="flex items-center gap-2.5">
-        <span className="h-2.5 w-2.5 rounded-full" style={{ background: swatch }} aria-hidden />
-        {label}
-        {count !== undefined && <span className="tabular-nums text-[var(--text-muted)]">{count}</span>}
-      </span>
-      <input type="checkbox" checked={checked} onChange={(e) => set(e.target.checked)} className="h-4 w-4" />
-    </label>
-  );
-
   return (
-    <div className="flex flex-col gap-6">
-      {/* Search bar */}
-      <Card padding="sm" className="flex flex-col gap-3 @4xl:flex-row @4xl:items-center">
-        <form
-          className="flex min-w-0 flex-1 gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void runAnalysis(true);
-          }}
-        >
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+    <div className="space-y-5">
+      {/* Full-Width Map Workspace */}
+      <Card className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <MapPin className="h-4 w-4 text-[var(--accent-primary)]" />
+            <h3 className="text-sm font-semibold">
+              Interactive GIS Site Map &amp; Plan Placement
+            </h3>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {analysis && (
+              <Badge variant={isGeoref ? "pass" : "review"}>
+                {isGeoref
+                  ? "GEOREFERENCED PLACEMENT"
+                  : "VISUAL PREVIEW OVERLAY (UNVERIFIED CADASTRAL)"}
+              </Badge>
+            )}
+          </div>
+        </div>
+
+        {/* Search & Coordinates Bar */}
+        <div className="grid gap-2.5 md:grid-cols-12">
+          <div className="flex gap-2 md:col-span-5">
             <Input
               placeholder="Search site address or locality..."
-              aria-label="Site address"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="rounded-full pl-10"
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={loading}
+              onClick={() => runAnalysis(true)}
+              data-testid="gis-search-btn"
+            >
+              <Search className="h-4 w-4" />
+              Search
+            </Button>
+          </div>
+          <div className="md:col-span-2">
+            <Input
+              aria-label="Latitude"
+              placeholder="Latitude"
+              value={lat}
+              onChange={(e) => setLat(e.target.value)}
             />
           </div>
-          <Button type="submit" variant="secondary" disabled={loading} data-testid="gis-search-btn">
-            Search
-          </Button>
-        </form>
-        <div className="flex gap-2">
-          <Input aria-label="Latitude" placeholder="Latitude" value={lat} onChange={(e) => setLat(e.target.value)} className="w-full rounded-full tabular-nums @4xl:w-32" />
-          <Input aria-label="Longitude" placeholder="Longitude" value={lon} onChange={(e) => setLon(e.target.value)} className="w-full rounded-full tabular-nums @4xl:w-32" />
-          <Button type="button" onClick={() => runAnalysis(false)} loading={loading} data-testid="gis-locate-btn">
-            {!loading && <Compass className="h-4 w-4" />}
-            {loading ? "Analyzing..." : "Locate & Project"}
-          </Button>
+          <div className="md:col-span-2">
+            <Input
+              aria-label="Longitude"
+              placeholder="Longitude"
+              value={lon}
+              onChange={(e) => setLon(e.target.value)}
+            />
+          </div>
+          <div className="flex gap-2 md:col-span-3">
+            <Button
+              type="button"
+              onClick={() => runAnalysis(false)}
+              disabled={loading}
+              className="flex-1"
+              data-testid="gis-locate-btn"
+            >
+              <Compass className="h-4 w-4" />
+              {loading ? "Analyzing..." : "Locate & Project"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => runAnalysis(false)}
+              disabled={loading}
+              title="Save Placement"
+            >
+              <Save className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Plan Placement Controls */}
+        <div className="surface-panel grid gap-3 p-3.5 text-xs sm:grid-cols-3 lg:grid-cols-6">
+          <label className="space-y-1">
+            <span>Rotation ({rotation}°)</span>
+            <input
+              type="range"
+              min={-180}
+              max={180}
+              value={rotation}
+              onChange={(e) => setRotation(Number(e.target.value))}
+              className="w-full accent-[var(--accent-primary)]"
+            />
+          </label>
+          <label className="space-y-1">
+            <span>Scale ({scaleFactor}x)</span>
+            <input
+              type="range"
+              min={0.2}
+              max={3}
+              step={0.1}
+              value={scaleFactor}
+              onChange={(e) => setScaleFactor(Number(e.target.value))}
+              className="w-full accent-[var(--accent-primary)]"
+            />
+          </label>
+          <label className="space-y-1">
+            <span>East Shift ({offsetX}m)</span>
+            <input
+              type="range"
+              min={-50}
+              max={50}
+              value={offsetX}
+              onChange={(e) => setOffsetX(Number(e.target.value))}
+              className="w-full accent-[var(--accent-primary)]"
+            />
+          </label>
+          <label className="space-y-1">
+            <span>North Shift ({offsetY}m)</span>
+            <input
+              type="range"
+              min={-50}
+              max={50}
+              value={offsetY}
+              onChange={(e) => setOffsetY(Number(e.target.value))}
+              className="w-full accent-[var(--accent-primary)]"
+            />
+          </label>
+          <label className="space-y-1">
+            <span>Overlay Opacity ({Math.round(opacity * 100)}%)</span>
+            <input
+              type="range"
+              min={0.1}
+              max={0.95}
+              step={0.05}
+              value={opacity}
+              onChange={(e) => setOpacity(Number(e.target.value))}
+              className="w-full accent-[var(--accent-primary)]"
+            />
+          </label>
+          <div className="flex flex-col justify-center gap-1.5">
+            <label className="flex items-center gap-1.5 font-medium">
+              <input
+                type="checkbox"
+                checked={isGeoref}
+                onChange={(e) => setIsGeoref(e.target.checked)}
+              />
+              Survey-Calibrated
+            </label>
+            <span className="text-[10px] text-[var(--text-muted)]">
+              Click map or drag blue pin
+            </span>
+          </div>
+        </div>
+
+        {/* Layer Controls */}
+        <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)]">
+          <span className="inline-flex items-center gap-1 font-semibold text-[var(--text-primary)]">
+            <Layers className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
+            Map Layers:
+          </span>
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showFootprint}
+              onChange={(e) => setShowFootprint(e.target.checked)}
+            />
+            Building Footprint
+          </label>
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showRoads}
+              onChange={(e) => setShowRoads(e.target.checked)}
+            />
+            Nearby Roads ({analysis?.nearby_features?.roads_count ?? 0})
+          </label>
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showBuildings}
+              onChange={(e) => setShowBuildings(e.target.checked)}
+            />
+            Surrounding Buildings (
+            {analysis?.nearby_features?.buildings_count ?? 0})
+          </label>
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={showDisasters}
+              onChange={(e) => setShowDisasters(e.target.checked)}
+            />
+            Historical Incidents ({disasters.length})
+          </label>
+        </div>
+
+        {/* Error & Service Fallback Banners */}
+        {(mapError || serviceError) && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[var(--status-fail)]/40 bg-[var(--status-fail)]/10 px-4 py-2.5 text-xs text-[var(--status-fail)]"
+          >
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>{serviceError || mapError}</span>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setMapError(null);
+                setServiceError(null);
+                setMapRetryKey((k) => k + 1);
+              }}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Retry Map
+            </Button>
+          </div>
+        )}
+
+        {/* MapLibre GL JS Canvas */}
+        <div className="relative h-[420px] w-full overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-[#080808]">
+          <div
+            ref={mapContainerRef}
+            data-testid="gis-map-container"
+            className="h-full w-full"
+          />
+          <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-[#080808]/85 px-2.5 py-1 text-[11px] text-white -xs">
+            Lat: {lat} • Lon: {lon}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+          <Info className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
+          <span>
+            Map tiles © OpenStreetMap contributors. Plan footprint positioning
+            is an approximate engineering preview unless matched to certified
+            survey / cadastral coordinates.
+          </span>
         </div>
       </Card>
 
-      {(mapError || serviceError) && (
-        <div
-          role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-panel)] border border-[var(--status-fail-border)] bg-[var(--status-fail-bg)] px-4 py-3 text-[13px] text-[var(--status-fail)]"
-        >
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>{serviceError || mapError}</span>
-          </div>
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              setMapError(null);
-              setServiceError(null);
-              setMapRetryKey((k) => k + 1);
-            }}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Retry Map
-          </Button>
-        </div>
-      )}
-
-      <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1fr)_300px]">
-        {/* Map */}
-        <div className="surface-card relative overflow-hidden">
-          <div className="relative h-[58vh] min-h-[420px] w-full bg-[var(--bg-panel)]">
-            <div ref={mapContainerRef} data-testid="gis-map-container" className="h-full w-full" />
-            <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
-              <span className="rounded-full bg-black/60 px-3 py-1 text-xs tabular-nums text-white backdrop-blur-md">
-                Lat: {lat} · Lon: {lon}
-              </span>
-              {analysis && (
-                <span className="rounded-full bg-black/60 px-3 py-1 text-xs text-white backdrop-blur-md">
-                  {isGeoref ? "Georeferenced placement" : "Visual preview · cadastral position not verified"}
-                </span>
-              )}
-            </div>
-          </div>
-          <p className="flex items-start gap-2 border-t border-[var(--border-subtle)] px-4 py-3 text-xs text-[var(--text-muted)]">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            Map tiles © OpenStreetMap contributors. The footprint position is an approximate preview unless matched to certified survey or cadastral coordinates.
-          </p>
-        </div>
-
-        {/* Controls */}
-        <div className="flex flex-col gap-5">
-          <Card padding="sm">
-            <h3 className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.015em]">
-              <Layers className="h-4 w-4 text-[var(--accent-primary)]" />
-              Map layers
-            </h3>
-            <div className="-mx-2 mt-2.5">
-              {layerToggle("Building footprint", showFootprint, setShowFootprint, "#0071e3")}
-              {layerToggle("Nearby roads", showRoads, setShowRoads, "#ff9500", analysis?.nearby_features?.roads_count ?? 0)}
-              {layerToggle("Surrounding buildings", showBuildings, setShowBuildings, "#8e8e93", analysis?.nearby_features?.buildings_count ?? 0)}
-              {layerToggle("Historical incidents", showDisasters, setShowDisasters, "#ff3b30", disasters.length)}
-            </div>
-          </Card>
-
-          <Card padding="sm">
-            <h3 className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.015em]">
-              <MapPin className="h-4 w-4 text-[var(--accent-primary)]" />
-              Plan placement
-            </h3>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">Click the map or drag the pin, then adjust.</p>
-            <div className="mt-4 flex flex-col gap-4">
-              {slider("Rotation", rotation, setRotation, -180, 180, 1, `${rotation}°`)}
-              {slider("Scale", scaleFactor, setScaleFactor, 0.2, 3, 0.1, `${scaleFactor}×`)}
-              {slider("East shift", offsetX, setOffsetX, -50, 50, 1, `${offsetX} m`)}
-              {slider("North shift", offsetY, setOffsetY, -50, 50, 1, `${offsetY} m`)}
-              {slider("Overlay opacity", opacity, setOpacity, 0.1, 0.95, 0.05, `${Math.round(opacity * 100)}%`)}
-              <label className="flex cursor-pointer items-center justify-between gap-3 text-[13px]">
-                <span>
-                  Survey-calibrated
-                  <span className="block text-xs text-[var(--text-muted)]">Coordinates come from a certified survey</span>
-                </span>
-                <input type="checkbox" checked={isGeoref} onChange={(e) => setIsGeoref(e.target.checked)} className="h-4 w-4" />
-              </label>
-              <Button type="button" variant="secondary" onClick={() => runAnalysis(false)} disabled={loading}>
-                <Save className="h-4 w-4" />
-                Save Placement
-              </Button>
-            </div>
-          </Card>
-        </div>
-      </div>
-
       {/* Site Intelligence & Historical Disasters */}
       {analysis && (
-        <div className="grid items-start gap-6 @4xl:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           <Card>
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--accent-soft)] text-[var(--accent-primary)]">
-                  <CheckSquare className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="text-[17px] font-semibold tracking-[-0.02em]">Site Intelligence &amp; Planning Authority Checklist</h3>
-                  <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">{analysis.eligibility_result.identified_authority}</p>
-                </div>
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <CheckSquare className="h-4 w-4 text-[var(--accent-primary)]" />
+                Site Intelligence &amp; Planning Authority Checklist
               </div>
-              <Badge variant="review">Preliminary</Badge>
+              <Badge variant="review">PRELIMINARY</Badge>
             </div>
 
-            <p className="rounded-[12px] bg-[var(--status-review-bg)] px-3.5 py-2.5 text-xs leading-5 text-[var(--status-review)]">
-              {analysis.eligibility_result.disclaimer}
+            <p className="text-xs font-semibold text-[var(--text-primary)]">
+              {analysis.eligibility_result.identified_authority}
             </p>
+            <div className="mt-2 rounded-lg border border-[var(--status-review)]/30 bg-[var(--status-review)]/10 p-2.5 text-[11px] text-[var(--status-review)]">
+              {analysis.eligibility_result.disclaimer}
+            </div>
 
             {!analysis.nearby_features.available && (
-              <p className="mt-2 rounded-[12px] bg-[var(--status-fail-bg)] px-3.5 py-2.5 text-xs text-[var(--status-fail)]">
-                Nearby OSM infrastructure lookup unavailable: {analysis.nearby_features.error}
-              </p>
+              <div className="mt-2 rounded bg-[var(--status-fail)]/10 p-2 text-[11px] text-[var(--status-fail)]">
+                Nearby OSM infrastructure lookup unavailable:{" "}
+                {analysis.nearby_features.error}
+              </div>
             )}
 
-            <div className="mt-5 grid gap-6 @xl:grid-cols-2">
-              <div>
-                <h4 className="text-[13px] font-semibold">Detected site context</h4>
-                <ul className="mt-2 space-y-1.5">
-                  {analysis.eligibility_result.potential_constraints.map((c, i) => (
-                    <li key={i} className="flex gap-2 text-[13px] leading-5 text-[var(--text-secondary)]">
-                      <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--text-muted)]" />
-                      {c}
-                    </li>
-                  ))}
-                </ul>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 text-xs">
+              <div className="space-y-1.5">
+                <div className="font-semibold">Detected Site Context</div>
+                {analysis.eligibility_result.potential_constraints.map(
+                  (c, i) => (
+                    <div key={i} className="text-[var(--text-secondary)]">
+                      • {c}
+                    </div>
+                  )
+                )}
               </div>
-              <div>
-                <h4 className="text-[13px] font-semibold">Documents to verify</h4>
-                <ul className="mt-2 space-y-1.5">
-                  {analysis.eligibility_result.missing_documents_checklist.map((d, i) => (
-                    <li key={i} className="flex gap-2 text-[13px] leading-5 text-[var(--text-secondary)]">
-                      <span className="mt-1 h-3.5 w-3.5 shrink-0 rounded-[4px] border border-[var(--border-strong)]" />
-                      {d}
-                    </li>
-                  ))}
-                </ul>
+              <div className="space-y-1.5">
+                <div className="font-semibold">
+                  Required Verification Documents
+                </div>
+                {analysis.eligibility_result.missing_documents_checklist.map(
+                  (d, i) => (
+                    <div key={i} className="text-[var(--text-secondary)]">
+                      □ {d}
+                    </div>
+                  )
+                )}
               </div>
             </div>
           </Card>
 
           <Card>
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--status-fail-bg)] text-[var(--status-fail)]">
-                  <AlertTriangle className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="text-[17px] font-semibold tracking-[-0.02em]">Historical hazard exposure</h3>
-                  <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">{disasters.length} events near the site</p>
-                </div>
+            <div className="mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-semibold">
+                <AlertTriangle className="h-4 w-4 text-[var(--status-fail)]" />
+                Historical Disaster Exposure Indicators ({disasters.length})
               </div>
               <Badge variant="neutral">USGS + NASA EONET</Badge>
             </div>
             {disasterDisclaimer && (
-              <p className="mb-3 rounded-[12px] bg-[var(--bg-panel)] px-3.5 py-2.5 text-xs leading-5 text-[var(--text-secondary)]">{disasterDisclaimer}</p>
+              <p className="mb-3 rounded-lg bg-[var(--bg-panel)] p-2.5 text-[11px] text-[var(--text-secondary)]">
+                {disasterDisclaimer}
+              </p>
             )}
-            <div className="max-h-72 overflow-y-auto">
+            <div className="max-h-64 space-y-2 overflow-y-auto text-xs">
               {disasters.length === 0 ? (
-                <p className="text-[13px] text-[var(--text-secondary)]">
-                  No historical disaster records retrieved within the search radius (or the external USGS/NASA services are unavailable).
+                <p className="text-[var(--text-secondary)]">
+                  No historical disaster records retrieved within search radius
+                  (or external USGS/NASA APIs are currently unavailable).
                 </p>
               ) : (
-                <ul className="divide-y divide-[var(--border-subtle)]">
-                  {disasters.map((d, idx) => (
-                    <li key={idx} className="py-3 first:pt-0">
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="text-[13.5px] font-medium">{d.title}</span>
-                        <Badge variant="fail">{d.category}</Badge>
-                      </div>
-                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                        {d.event_date || "Date unknown"} · {d.distance_km ?? "?"} km away · {d.magnitude_or_severity || "—"}
-                      </p>
-                      <p className="text-[11.5px] text-[var(--text-muted)]">
-                        {d.data_source} ({d.data_coverage})
-                      </p>
-                    </li>
-                  ))}
-                </ul>
+                disasters.map((d, idx) => (
+                  <div key={idx} className="surface-panel p-3">
+                    <div className="flex items-center justify-between gap-2 font-semibold">
+                      <span>{d.title}</span>
+                      <Badge variant="critical">{d.category}</Badge>
+                    </div>
+                    <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                      Date: {d.event_date || "N/A"} • Distance:{" "}
+                      {d.distance_km ?? "?"} km •{" "}
+                      {d.magnitude_or_severity || "-"}
+                    </div>
+                    <div className="text-[10px] text-[var(--text-muted)]">
+                      Source: {d.data_source} ({d.data_coverage})
+                    </div>
+                  </div>
+                ))
               )}
             </div>
           </Card>

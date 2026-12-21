@@ -1,0 +1,11 @@
+flowchart LR
+  A[Regulation clause] --> B[Converter<br/>rule-based + learned words<br/>or LLM + retrieved examples]
+  B --> C{Confidence<br/>from the draft itself}
+  C -- "≥ 70%" --> H[High pool]
+  C -- "< 70%" --> Lo[Low pool]
+  Lo --> R[Expert reviews<br/>least sure first]
+  H --> R
+  R -->|approve / correct| K[(Approved rules)]
+  K -->|learn words, pick examples| B
+  K --> N[Next round: re-draft<br/>untouched Low drafts]
+  N --> B

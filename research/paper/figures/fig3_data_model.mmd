@@ -1,0 +1,33 @@
+erDiagram
+  USERS ||--o{ PROJECTS : owns
+  PROJECTS ||--o{ DRAWINGS : has
+  PROJECTS ||--o{ COMPLIANCE_RUNS : has
+  COMPLIANCE_RUNS ||--o{ COMPLIANCE_FINDINGS : contains
+  COMPLIANCE_RULES ||--o{ RULE_VERSIONS : "history of"
+  COMPLIANCE_RULES }o--o| REGULATIONS : "official copy"
+  REGULATIONS ||--o{ REGULATION_CHUNKS : "split into"
+  RULE_DRAFTS }o--o| COMPLIANCE_RULES : "approved as"
+  RASE_LEARNING_ROUNDS }o--|| USERS : "started by"
+  COMPLIANCE_RULES {
+    string rule_code
+    jsonb rase_spec
+    string source_document
+    string clause_ref
+    int page_number
+    text source_excerpt
+    string verification_status
+    jsonb reviewer_metadata
+  }
+  RULE_DRAFTS {
+    text source_text
+    jsonb rase_spec
+    jsonb original_rase
+    float confidence
+    string confidence_pool
+    int learning_round
+  }
+  COMPLIANCE_FINDINGS {
+    string status
+    jsonb decision_trace
+    float measured_value
+  }

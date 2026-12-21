@@ -5,13 +5,18 @@
 update the tables before submission.*
 
 > **Before submission (team checklist)**
-> 1. Fill in the author block, the guide's name and the department.
-> 2. Copy the exact title, author list and DOI of the base paper from the PDF into reference [1]; check [2]–[4].
-> 3. Replace the development-split E1 numbers with the held-out split produced by `research/labelling_kit`.
-> 4. Add the real-plan row to Table III once the labelled drawings exist, and the LLM rows once a key is configured.
-> 5. Have the guide read Section VI (Limitations) and agree with every sentence in it.
+> - [x] Author block, guide and department filled in. Agree the author order with your guide.
+> - [x] Base paper [1] cited with its exact title, authors, volume, pages and DOI (from the PDF).
+> - [x] Every reference checked against the publisher or an official catalogue (December 2026). [4] date is as
+>       given in the secondary copy; confirm it on the gazette before submission.
+> - [ ] Replace the development-split E1 numbers with the held-out split produced by `research/labelling_kit`.
+> - [ ] Add the real-plan row to Table II once the labelled drawings exist, and the LLM rows once a key is configured.
+> - [ ] Convert to the conference's IEEE template, and to the college's project-report structure for the thesis.
+> - [ ] Have the guide read Section VI (Limitations) and agree with every sentence in it.
 
-**Authors:** <names>, Department of Artificial Intelligence & Data Science, Seshadri Rao Gudlavalleru Engineering College, Andhra Pradesh, India. Guide: <name>.
+**Authors:** Divi Sri Ram, Vutukuri Naga Siva Prasad, Sandeep Kodali, Vijaya Naga Varshitha Kammili; Department of
+Artificial Intelligence & Data Science, Seshadri Rao Gudlavalleru Engineering College, Gudlavalleru, Andhra Pradesh, India.
+**Guide:** Dr. T. Sumallika, Associate Professor, Department of Artificial Intelligence & Data Science.
 
 ## Abstract
 
@@ -23,12 +28,19 @@ residential projects. It (i) executes RASE rules with three-valued (Kleene) logi
 low-confidence measurements can never produce a PASS; (ii) attaches a clause-by-clause decision trace to every
 verdict; (iii) turns regulation text into draft RASE rules through a rule-based or LLM converter, with
 mandatory human review before a draft can run; and (iv) registers all 36 Indian States and Union Territories and
-reports honestly where verified rules do not yet exist. We encode ten clauses of the Andhra Pradesh Building Rules
-2017 and evaluate three questions. On a 17-clause development set the rule-based converter reaches a clause F1 of
+reports honestly where verified rules do not yet exist; (v) refuses to mark a rule verified until the official
+clause text, its page, an official copy, the effective date and a named reviewer are recorded and every threshold
+appears in that text; and (vi) reproduces the base paper's progressive active-learning
+loop without fine-tuning, so every approved rule improves the converters. We encode ten clauses of the Andhra Pradesh Building Rules
+2017 and evaluate four questions. On a 17-clause development set the rule-based converter reaches a clause F1 of
 0.944 and a structural similarity of 0.904. On 64 hand-written rule cases the engine agrees with the expected status
-in every case. On 96 drawing-level cases from 12 synthetic plans it agrees in 91.7% (κ = 0.829), and every
-disagreement is an abstention, never an unsafe PASS. Across 281 property checks covering determinism, missing values,
-low confidence, unit changes and trace completeness, there are zero violations. We release a labelling kit for building an
+in every case. On 96 drawing-level cases from 12 synthetic plans it agrees in 91.7% (95% CI 84.4–95.7%; κ = 0.829), and every
+disagreement is an abstention, never an unsafe PASS (0 of 32 expected failures; the 95% upper bound on the false
+PASS rate is 10.7%). Across 281 property checks covering determinism, missing values,
+low confidence, unit changes and trace completeness, there are zero violations. On a synthetic set of clauses written in
+wording the converter was not built for, learning from approved rules raises clause F1 on unseen clauses from
+0.250 to 0.889, and reviewing the least confident drafts first reaches 90% of that final F1 in
+3 rounds instead of the 5 needed when the most confident drafts are reviewed first, as in the base paper. We release a labelling kit for building an
 expert-annotated held-out test set, and we discuss what our synthetic evaluation cannot show.
 
 **Keywords:** automated compliance checking, RASE, building regulations, explainable AI, human-in-the-loop, RERA, CAD.
@@ -36,9 +48,10 @@ expert-annotated held-out test set, and we discuss what our synthetic evaluation
 ## I. Introduction
 
 An Indian building plan is checked against several layers of law at once. The Real Estate (Regulation and
-Development) Act 2016 (RERA) sets disclosure duties. Each State has its own building rules (in Andhra Pradesh,
-G.O.Ms.No.119 of 2017). Local bodies add development-control conditions. Scrutiny is still largely manual, slow and
-hard to audit.
+Development) Act 2016 (RERA) [5] sets disclosure duties. Each State has its own building rules (in Andhra Pradesh,
+G.O.Ms.No.119 of 2017 [4]). Local bodies add development-control conditions. Some authorities now scrutinise plans
+with closed software [9], [10], and elsewhere scrutiny is manual; in both cases it is hard for an applicant or an
+auditor to see which clause decided a result and why.
 
 ACC research has moved from hand-coded rules to natural-language processing, and lately to LLMs that read
 regulations directly [1], [3]. Two problems remain for deployment in a public office:
@@ -60,29 +73,44 @@ We take up that future work. Our contributions:
   enter as "not yet verified" with their source reference.
 - **C4 — Honest national coverage.** A registry of all 28 States and 8 UTs reports, from the live database,
   whether verified rules exist for each, so the system never applies one State's rules to another.
-- **C5 — A reproducible evaluation** with three experiments, a property-based safety suite, and a labelling kit
-  for expert ground truth.
+- **C5 — Evidence before verification.** A rule register shows every rule beside its official clause text and
+  blocks the VERIFIED status until a twelve-item evidence checklist is complete, including an automatic check
+  that each threshold appears in the official text.
+- **C6 — The base paper's learning loop without fine-tuning** (Section IV-G), with an experiment on review order.
+- **C7 — A reproducible evaluation** with four experiments, 95% confidence intervals, error analysis, a
+  property-based safety suite, and a labelling kit for expert ground truth.
 
 ## II. Related work
 
-**Rule-based ACC.** Early systems hard-code rules over building models (for example the Solibri and CORENET
-lineage); they are precise but expensive to maintain whenever regulations change [3].
+**Rule-based ACC.** Rule-checking systems encode regulations as program logic over building models; Eastman et al.
+[3] describe the four stages such systems share (rule interpretation, model preparation, execution, reporting) and
+the cost of keeping hard-coded rules in step with changing codes. Amor and Dimyadi [6] review four decades of ACC and
+argue that the bottleneck is still the translation of regulations into computable form.
 
 **Semantic mark-up of regulations.** RASE was proposed by Hjelseth and Nisbet [2] to mark up normative text
 as requirements, applicabilities, selections and exceptions, so that domain experts, not programmers, can
 structure regulations.
 
-**LLMs for regulation interpretation.** Al-Turki et al. [1] use LLMs to produce RASE tags and compare
-them with expert tags using a text-similarity score with a chunk penalty and a structural similarity based on graph
-edit distance. We adopt both metrics for our extraction experiment.
+**From NLP to LLMs for regulation interpretation.** Zhang and El-Gohary [7] extract requirement information from
+regulatory text with semantic, rule-based NLP. Fuchs et al. [8] prompt GPT-3.5 to translate New Zealand building
+clauses into LegalRuleML with few examples. Al-Turki et al. [1] use GPT-4o to produce RASE tags in YAML, comparing
+few-shot prompting, fine-tuning and progressive active learning, and score them against expert tags with a
+text-similarity score with a chunk penalty and a structural similarity based on graph edit distance. We adopt both
+metrics, and we adapt their active-learning loop (Section IV-G), drawing on uncertainty sampling from the active
+learning literature [11].
 
 **LLM-as-judge.** Asking an LLM to decide compliance directly is the simplest baseline. It is fluent but gives no
 guarantee about missing data and no inspectable reasoning. Our evaluation includes it as a baseline
 (Section V-B).
 
-**Indian context.** We found no open system that checks plans against Indian State building rules and RERA
-together, reports per-State coverage, and documents its sources. *(Team: confirm this with a literature search on
-IEEE Xplore and Scopus before submission, and cite any system you find.)*
+**Indian context.** Automated plan scrutiny is already in public use in India. AutoDCR, a commercial system by SoftTech,
+checks submitted drawings against local development-control rules and is reported to be used by over 500 local
+bodies [9], and Andhra Pradesh's Development Permission Management System (DPMS) now scrutinises occupancy-certificate
+applications automatically against approved plans [10]. These systems are closed, and their published descriptions do
+not expose how a rule is encoded, which source clause it comes from, or how missing measurements are handled. Our aim
+is therefore not to be the first Indian checker but an open, inspectable one: rules in a published structure (RASE),
+each tied to its clause and reviewer, a trace for every verdict, and an evaluation others can rerun. *(Team: before
+submission, search IEEE Xplore and Scopus for academic work on Indian building-rule checking and cite what you find.)*
 
 ## III. System overview
 
@@ -121,7 +149,7 @@ Every clause evaluates to true, false or unknown. A clause is unknown when the v
 sources conflict, or when an unverified reading has confidence below 0.55. Then:
 
 ```
-applies = AND(A) ∧ (S = ∅ ∨ OR(S)) ∧ ¬OR(E)        (Kleene connectives)
+applies = AND(A) ∧ (S = ∅ ∨ OR(S)) ∧ ¬OR(E)        (Kleene connectives [12])
 if applies = false            → NOT APPLICABLE
 if applies = unknown          → NEEDS REVIEW
 sat = AND(Q)  (or OR(Q) when logic = any)
@@ -157,6 +185,44 @@ We encoded ten AP clauses: habitable room size (Table-5, two bands), staircase w
 occupancies), corridor width (Table-9, three groups), stair tread and riser (Rule 2(172)), and rain-water
 harvesting (Rule 57(7)(g)). Setbacks (Table-17) were deliberately not encoded because our source copy was unreliable.
 
+### F. Rule verification with traceable evidence
+
+A rule can be used while it is NEEDS REVIEW, but every finding then says that its rule has not been checked
+against the official source. The status VERIFIED is granted only through one endpoint, and only when all twelve
+checklist items hold: the document, issuing authority, clause and page are recorded; an official link or an
+uploaded copy exists; the effective date is given and the rule is not superseded; the official clause text is stored
+word for word; every threshold in the rule occurs in that text (an automatic cross-check that catches transcription
+errors); and the reviewer gives a name, a qualification, the date up to which amendments were checked, and an explicit
+confirmation. A new rule cannot be created as VERIFIED, and editing any evidence field of a verified rule withdraws
+the verification. Each change is stored as a rule version. The rule register (Fig. 7) shows the official text and the
+machine-readable rule side by side, with the rule's numbers highlighted in the text.
+
+### G. Progressive active learning without fine-tuning
+
+The base paper [1] improves its converter in rounds: predict, place each prediction in a High or Low confidence
+pool (70% threshold), let an expert correct the High pool, add the corrected pairs to the training set and fine-tune
+again. Hosted open models cannot be fine-tuned through the Groq API, and paid fine-tuning is out of reach for most
+student and municipal teams, so we keep the loop and change what learns:
+
+1. **Phrase lexicon for the rule-based converter.** For each numeric requirement in an approved rule, the words
+   just before the number vote for that rule's parameter, unless a built-in pattern already names it. A word that
+   ever votes for two parameters is discarded, so learning can add vocabulary but cannot introduce a guess.
+   Learned words rank below the built-in patterns.
+2. **Retrieved examples for the LLM converter.** The four approved rules whose wording is closest to a new clause
+   (Jaccard similarity over content words) are added to the prompt after the fixed examples.
+3. **Confidence without an answer key.** In use there is no reference annotation, so the pool is decided by a proxy:
+   the share of the rule's numbers that occur in the clause, the share of the clause's numbers-with-units that the rule
+   uses, whether exception words ("except", "provided that") are encoded, and, when both converters run, their
+   structural agreement. Invalid or empty rules are capped at 0.3. The 70% threshold is the base paper's.
+4. **Rounds.** An administrator closes a round: the learner is rebuilt from all approved rules, every Low-pool draft
+   that no reviewer has edited is drafted again, and the learner is scored on the reference sets. The machine
+   prediction is stored next to the reviewed rule, so the amount of expert correction can be reported, and approved
+   pairs export in the chat fine-tuning format of the base paper's Algorithm 2 for teams that can fine-tune.
+
+The text-to-BCRL stage that precedes RASE tagging in [1] (a nested document of sections, clauses and tables) is
+implemented as a line parser for gazette layouts ("Rule 4", "(1)", "(a)", "Table-9"); it fills the clause reference
+of each draft and lets all rules export as one nested YAML document.
+
 ## V. Experiments
 
 All experiments run with one command and no network access. Table rows marked *pending* need data or keys we did not
@@ -187,8 +253,10 @@ main gap the held-out set must cover.
 **Data.** (i) 28 hand-written Maharashtra cases; (ii) 36 hand-written AP cases covering boundaries, unit conversion,
 conjunctions, selection, missing applicability facts, low confidence and conflicts, with expected statuses written
 from the rule tables *before* the engine was run; (iii) 96 (drawing, rule) cases from 12 synthetic DXF plans, which
-test parsing and rule logic together. **Metrics.** Agreement, Cohen's κ, false PASS (predicted PASS, reference FAIL)
-and unsafe PASS (predicted PASS, reference anything else).
+test parsing and rule logic together. **Metrics.** Agreement, Cohen's κ [14], false PASS (predicted PASS, reference
+FAIL), unsafe PASS (predicted PASS, reference anything else), false FAIL, and abstention (NEEDS REVIEW or NOT
+DETECTED), which is kept separate from PASS and FAIL. Rates carry Wilson 95% intervals [13]; κ and F1 carry percentile
+bootstrap intervals [15] (2000 resamples, fixed seed). We give no interval below ten items.
 
 **Table II. Rule checking**
 
@@ -200,9 +268,25 @@ and unsafe PASS (predicted PASS, reference anything else).
 | LLM-as-judge (same 64 unit cases) | 64 | *pending* | | | |
 | Real AP plans (expert-labelled) | — | *pending* | | | |
 
-All 8 drawing-level disagreements are abstentions: the parser's reading was uncertain, so the engine returned
-NEEDS REVIEW where the reference expected PASS (4) or FAIL (4). Abstentions cost reviewer time, but they never let a
-violation through.
+**Table IIa. Safety rates with 95% intervals**
+
+| Case set | Agreement | False PASS | False FAIL | Abstention rate |
+|---|---|---|---|---|
+| Maharashtra unit cases (n = 28) | 100% [87.9, 100] | 0 of 8 (upper bound 32.4%) | 0 of 10 (upper bound 27.8%) | 32.1% (by design) |
+| Andhra Pradesh cases (n = 36) | 100% [90.4, 100] | 0 of 13 (upper bound 22.8%) | 0 of 9 (upper bound 29.9%) | 22.2% (by design) |
+| Synthetic drawings (n = 96) | 91.7% [84.4, 95.7] | 0 of 32 (upper bound 10.7%) | 0 of 64 (upper bound 5.7%) | 8.3% [4.3, 15.6] |
+
+For the drawing cases κ = 0.829 [0.722, 0.931], and for E1 the clause F1 is 0.944 [0.846, 1.000]. In the hand-written
+sets every abstention is a case written to require review, and each was predicted as expected. The intervals make the
+size of our evidence plain: zero false PASS results in 32 expected failures is still consistent with a true false PASS
+rate of about 11%, so a much larger real test set is needed before any safety claim.
+
+**Error analysis.** All 8 drawing-level disagreements come from one plan, `plan_11`, the only drawing saved without a
+declared unit (`$INSUNITS = 0`), and one with labels placed away from room centres. The parser had to guess the scale,
+so it gave every reading a confidence of 0.45–0.50, and the engine returned NEEDS REVIEW where the reference expected
+PASS (4) or FAIL (4). This is the intended behaviour: the engine treats an unconfirmed scale as a reason to ask, and a
+reviewer who confirms the unit turns these into decisions. Abstentions cost reviewer time, but they never let a
+violation through. The full list is in `research/results/RESULTS.md`.
 
 ### C. E3: safety, robustness and explainability properties
 
@@ -222,6 +306,66 @@ While building this suite, the low-confidence check first reported three violati
 person had already verified, which the engine trusts by design, so the property was restated for unverified
 readings. We record this because a property suite is only as good as its definitions.
 
+### D. E4: progressive active learning
+
+We wrote 36 synthetic clauses that use wording the rule-based converter does not know ("passage", "front open
+space", "going", "covered area", "car spaces"); 24 form the pool an expert reviews and 12 form a test set the learner never
+sees. A simulated expert returns the reference annotation for 4 drafts per round. We compare three review orders,
+averaging 20 seeds (ties in confidence are broken at random).
+
+**Table IV. Learning from reviewed drafts (clause F1 on the unseen test clauses)**
+
+| Review order | Before | After all rounds | Mean over rounds | Rounds to 90% of final | Reviewed drafts needing correction |
+|---|---|---|---|---|---|
+| Most confident first (base paper) | 0.250 | 0.889 | 0.625 | 5 | 14.9 of 24 |
+| Least confident first | 0.250 | 0.889 | 0.701 | 3 | 15.3 of 24 |
+| Random | 0.250 | 0.889 | 0.662 | 4 | 15.0 of 24 |
+
+All three orders end at the same point because every pool clause is eventually reviewed; they differ in how soon the
+gain arrives. The base paper reviews the High pool because it wants clean training data for fine-tuning; for a
+learner that improves from each correction, the Low pool holds the information the converter lacks, so reviewing it
+first learns faster for the same expert effort. Before learning, 2 of 36 clauses fall in the
+High pool and all of them are exactly right, while none of the 34 Low-pool clauses is; after learning,
+11 of 12 test clauses are High with an exact-rule rate of 0.909. Two errors remain and both are instructive:
+"lobby in front of the lifts" is mapped to the front setback because "front" was learned from setback clauses, and is
+still placed in the High pool, which shows that the proxy confidence cannot detect a wrong parameter; "bedroom" is
+never learned because approved rules used it for both room area and room width, so the lexicon drops it rather than
+guess. These results come from author-written clauses and a simulated expert, and they measure how quickly the
+converter can learn, not its accuracy on real regulations.
+
+## Implementation status
+
+To keep implemented work apart from proposals, Table V lists each component and how far it has been tested.
+
+**Table V. What is built, what is tested, what is future work**
+
+| Component | Status |
+|---|---|
+| RASE engine, three-valued logic, decision traces | Implemented; tested on 160 cases and 281 property checks (synthetic) |
+| DXF parsing (units, rooms, setbacks), 2D and 3D viewers | Implemented; tested on 12 synthetic plans; **not yet tested on real drawings** |
+| IFC import | Implemented for a synthetic sample; **not evaluated** |
+| Rule Studio, rule-based converter, LLM converter | Implemented; rule-based converter evaluated on 17 development clauses; **LLM not yet evaluated** |
+| Learning loop, confidence pools, document structure | Implemented; evaluated with synthetic clauses and a simulated expert (E4) |
+| Rule register and verification gate | Implemented and tested; **no rule is verified yet**, because no official gazette check has been done |
+| AP rule pack (10 clauses) | Encoded from a secondary copy; NEEDS REVIEW |
+| Setback tables, fire safety, accessibility | **Future work** |
+| Expert-labelled held-out clauses and real plans | **Future work** (labelling kit provided) |
+| User study with town-planning staff | **Future work** |
+
+## Figures
+
+Fig. 1. System architecture (`figures/fig1_architecture.png`).
+Fig. 2. Audit workflow from project creation to report (`figures/fig2_audit_sequence.png`).
+Fig. 3. Core data model (`figures/fig3_data_model.png`).
+Fig. 4. The learning loop (`figures/fig4_learning_loop.png`).
+Fig. 5. Compliance audit with per-rule results and "Why this result?" (`figures/fig5_compliance_audit.png`).
+Fig. 6. 2D viewer with drawing layers (`figures/fig6_viewer_2d.png`).
+Fig. 7. Rule register: official text beside the machine-readable rule, with the verification checklist (`figures/fig7_rule_register.png`).
+Fig. 8. Learning-loop panel in the Rule Studio (`figures/fig8_learning_loop_ui.png`).
+
+Screenshots were taken from the running application on the synthetic sample project. The diagram sources (`.mmd`)
+are next to the images and render with Mermaid.
+
 ## VI. Discussion and limitations
 
 - **Our ground truth is our own.** The case sets were written by the authors from the rule text. They show that the
@@ -233,6 +377,8 @@ readings. We record this because a property suite is only as good as its definit
 - **Coverage is narrow.** Ten AP clauses and about twelve UDCPR clauses are a small fraction of a building code.
   Fire safety, parking, setbacks by plot size, and structural rules are not encoded.
 - **E1 is a development-set result**, and the rule-based converter misses selection clauses.
+- **E4 uses synthetic clauses and a simulated expert.** It shows the learning mechanism works and which review order
+  learns faster; it does not show accuracy on real gazette text. The proxy confidence cannot detect a wrong parameter.
 - **LLM baselines** are implemented but were not run for this draft, for lack of an API key; we do not report
   numbers for them.
 
@@ -243,12 +389,70 @@ explanations and a human approval step, and we showed on our test sets that the 
 unit-invariant and never passes on missing or untrusted data. Next steps, in order: (1) an expert-labelled held-out set of
 AP clauses and real approved plans from Guntur and Vijayawada; (2) running the LLM converter and LLM-as-judge baselines on
 the same data; (3) a short usability study with town-planning staff, measuring time per scrutiny and how well
-they understand the trace; (4) exception-heavy clauses and the setback tables.
+they understand the trace; (4) exception-heavy clauses and the setback tables; (5) repeating E4 with real
+reviewers on gazette clauses, and with the retrieved-example LLM converter once an API key is available.
+
+## Reproducibility
+
+All four experiments run with one command, offline, in about 15 seconds on a two-core machine:
+
+```bash
+cd backend
+pip install -r requirements.txt
+python ../research/experiments/run_experiments.py   # writes research/results/RESULTS.md and results.json
+pytest -q                                           # application tests (needs PostgreSQL)
+```
+
+Software: Python 3.13, FastAPI, SQLAlchemy 2, ezdxf 1.4, NetworkX 3 with SciPy (graph edit distance), NumPy and
+scikit-learn (cross-checks only); PostgreSQL 16; Next.js front end. `RESULTS.md` records the exact package versions,
+the machine, the random seeds (bootstrap seed 7 with 2000 resamples; E4 seeds 0–19) and a SHA-256 fingerprint of every
+input file, so a reader can tell whether a rerun used the same data. The LLM rows need a Groq API key; nothing else
+uses the network.
 
 ## References
 
-[1] <Al-Turki et al. — copy the exact title from the base paper PDF>, *IEEE Access*, 2024, doi:<from PDF>.
-[2] E. Hjelseth and N. Nisbet, "Capturing normative constraints by use of the semantic mark-up RASE methodology," in *Proc. CIB W78-W102 Conf.*, 2011. *(verify)*
-[3] <a recent ACC survey — team to choose and cite, e.g. from *Automation in Construction*>
-[4] Government of Andhra Pradesh, MA&UD Dept., *Andhra Pradesh Building Rules, 2017*, G.O.Ms.No.119, 28 Mar. 2017.
-[5] Government of India, *The Real Estate (Regulation and Development) Act*, 2016.
+[1] D. Al-Turki, H. Hettiarachchi, M. M. Gaber, M. M. Abdelsamea, S. Basurra, S. Iranmanesh, H. Saadany, and E. Vakaj,
+"Human-in-the-loop learning with LLMs for efficient RASE tagging in building compliance regulations," *IEEE Access*,
+vol. 12, pp. 185291–185306, 2024, doi: 10.1109/ACCESS.2024.3512434.
+
+[2] E. Hjelseth and N. Nisbet, "Capturing normative constraints by use of the semantic mark-up RASE methodology," in
+*Proc. 28th Int. Conf. CIB W78*, Sophia Antipolis, France, Oct. 2011, paper 45.
+
+[3] C. Eastman, J. Lee, Y. Jeong, and J. Lee, "Automatic rule-based checking of building designs," *Automation in
+Construction*, vol. 18, no. 8, pp. 1011–1033, 2009, doi: 10.1016/j.autcon.2009.07.002.
+
+[4] Government of Andhra Pradesh, Municipal Administration & Urban Development Dept., *The Andhra Pradesh Building Rules,
+2017*, G.O.Ms.No.119, dated 28-03-2017 (date as given in the secondary copy; confirm against the gazette).
+
+[5] Government of India, *The Real Estate (Regulation and Development) Act, 2016*, Act No. 16 of 2016, enacted 25 Mar. 2016.
+
+[6] R. Amor and J. Dimyadi, "The promise of automated compliance checking," *Developments in the Built Environment*,
+vol. 5, 2021, doi: 10.1016/j.dibe.2020.100039.
+
+[7] J. Zhang and N. M. El-Gohary, "Semantic NLP-based information extraction from construction regulatory documents for
+automated compliance checking," *J. Computing in Civil Engineering*, vol. 30, no. 2, art. 04015014, 2016,
+doi: 10.1061/(ASCE)CP.1943-5487.0000346.
+
+[8] S. Fuchs, M. Witbrock, J. Dimyadi, and R. Amor, "Using large language models for the interpretation of building
+regulations," in *Proc. 13th Conf. Engineering, Project and Production Management (EPPM)*, Auckland, New Zealand, 2023;
+arXiv:2407.21060.
+
+[9] Housing.com, "What is AutoDCR?" https://housing.com/news/autodcr (accessed Dec. 2026). *Prefer a vendor or
+municipal source in the final version.*
+
+[10] Constro Facilitator, "Andhra Pradesh automates occupancy certificate approvals," 22 Oct. 2026,
+https://constrofacilitator.com/andhra-pradesh-automates-occupancy-certificate-approvals/ (accessed Dec. 2026).
+*Replace with the MA&UD Department's G.O. or press release if available.*
+
+[11] B. Settles, "Active learning literature survey," Computer Sciences Tech. Rep. 1648, Univ. of Wisconsin–Madison, 2009.
+
+[12] S. C. Kleene, *Introduction to Metamathematics*. New York: Van Nostrand; Amsterdam: North-Holland, 1952.
+
+[13] E. B. Wilson, "Probable inference, the law of succession, and statistical inference," *J. American Statistical
+Association*, vol. 22, no. 158, pp. 209–212, 1927, doi: 10.1080/01621459.1927.10502953.
+
+[14] J. Cohen, "A coefficient of agreement for nominal scales," *Educational and Psychological Measurement*, vol. 20, no. 1,
+pp. 37–46, 1960, doi: 10.1177/001316446002000104.
+
+[15] B. Efron, "Bootstrap methods: another look at the jackknife," *The Annals of Statistics*, vol. 7, no. 1, pp. 1–26,
+1979, doi: 10.1214/aos/1176344552.

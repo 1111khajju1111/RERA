@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.compliance.engine import run_compliance_evaluation
 from app.compliance.rase import validate_rase
+from app.compliance import verification as V
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.deps import get_current_user, get_owned_project, require_admin_user
@@ -37,6 +38,9 @@ from app.schemas.compliance import (
     ComplianceRuleResponse,
     ComplianceRunResponse,
     FindingEvidenceResponse,
+    RuleEvidenceUpdate,
+    RuleUnverifyRequest,
+    RuleVerifyRequest,
     RagSearchRequest,
     RegulationResponse,
 )
@@ -243,6 +247,10 @@ def create_rule(
     existing = db.scalar(select(ComplianceRule).where(ComplianceRule.rule_code == payload.rule_code))
     if existing is not None:
         raise HTTPException(status_code=409, detail="Rule code already exists.")
+    if payload.verification_status == "VERIFIED":
+        raise HTTPException(status_code=422, detail=(
+            "A new rule cannot start as VERIFIED. Create it as NEEDS REVIEW, add the official evidence, "
+            "then verify it with POST /api/rules/{id}/verify."))
     if payload.rase_spec is not None:
         problems = validate_rase(payload.rase_spec)
         if problems:
@@ -442,3 +450,154 @@ def rag_search(
         top_k=payload.top_k,
     )
     return {"rag_enabled": True, **res}
+
+
+# --- Rule verification: evidence, checklist, verify / unverify, audit ---------------------------------------
+
+
+def _has_uploaded_source(db: Session, rule: ComplianceRule) -> bool:
+    return bool(rule.source_regulation_id and db.get(Regulation, rule.source_regulation_id))
+
+
+def _rule_snapshot(rule: ComplianceRule) -> Dict[str, Any]:
+    return ComplianceRuleResponse.model_validate(rule, from_attributes=True).model_dump(mode="json")
+
+
+def _source_passages(db: Session, rule: ComplianceRule, limit: int = 5) -> List[Dict[str, Any]]:
+    """Passages of the uploaded official document on the rule's page or clause (for the side-by-side view)."""
+    reg = db.get(Regulation, rule.source_regulation_id) if rule.source_regulation_id else None
+    if reg is None and rule.source_document:
+        reg = db.scalar(select(Regulation).where(Regulation.title.ilike(rule.source_document)).limit(1))
+    if reg is None:
+        return []
+    stmt = select(RegulationChunk).where(RegulationChunk.regulation_id == reg.id)
+    rows = db.scalars(stmt.order_by(RegulationChunk.chunk_index)).all()
+    clause = (rule.clause_ref or "").lower().replace(" ", "")
+    hits = [c for c in rows if (rule.page_number and c.page_number == rule.page_number)
+            or (clause and c.clause_ref and clause in c.clause_ref.lower().replace(" ", ""))]
+    return [{"regulation_id": str(reg.id), "regulation_title": reg.title, "authority": reg.authority,
+             "page_number": c.page_number, "clause_ref": c.clause_ref, "content": c.content} for c in hits[:limit]]
+
+
+def _rule_detail(db: Session, rule: ComplianceRule) -> Dict[str, Any]:
+    uploaded = _has_uploaded_source(db, rule)
+    versions = db.scalars(select(RuleVersion).where(RuleVersion.rule_id == rule.id).order_by(desc(RuleVersion.created_at))).all()
+    return {
+        "rule": _rule_snapshot(rule),
+        "checklist": V.verification_checklist(rule, None, uploaded),
+        "evidence": V.evidence_score(rule, uploaded),
+        "numbers_in_rule": V.rule_numbers(rule),
+        "source_passages": _source_passages(db, rule),
+        "versions": [{"version": v.version, "change_note": v.change_note, "created_at": v.created_at.isoformat()} for v in versions],
+    }
+
+
+@rules_router.get("/verification-audit")
+def verification_audit(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Dict[str, Any]:
+    """How many rules are verified, and which VERIFIED rules lack the evidence the checklist requires."""
+    rules = db.scalars(select(ComplianceRule).where(ComplianceRule.is_active.is_(True)).order_by(ComplianceRule.rule_code)).all()
+    by_status: Dict[str, int] = {}
+    weak, rows = [], []
+    for r in rules:
+        by_status[r.verification_status] = by_status.get(r.verification_status, 0) + 1
+        uploaded = _has_uploaded_source(db, r)
+        gaps = V.evidence_gaps(r, uploaded)
+        score = V.evidence_score(r, uploaded)
+        rows.append({"id": str(r.id), "rule_code": r.rule_code, "name": r.name, "state_code": r.state_code,
+                     "jurisdiction": r.jurisdiction, "verification_status": r.verification_status,
+                     "evidence_done": score["done"], "evidence_total": score["total"]})
+        if r.verification_status == "VERIFIED" and gaps:
+            weak.append({"rule_code": r.rule_code, "missing": [g["label"] for g in gaps]})
+    return {"total_active": len(rules), "by_status": by_status, "verified_without_full_evidence": weak, "rules": rows,
+            "policy": "A rule is VERIFIED only after a named, qualified reviewer confirms it against the official text "
+                      "and every evidence item is recorded. Nothing is verified automatically."}
+
+
+@rules_router.get("/{rule_id}")
+def get_rule(rule_id: uuid.UUID, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> Dict[str, Any]:
+    rule = db.get(ComplianceRule, rule_id)
+    if rule is None:
+        raise HTTPException(status_code=404, detail="Rule not found.")
+    return _rule_detail(db, rule)
+
+
+@rules_router.patch("/{rule_id}/evidence")
+def update_rule_evidence(rule_id: uuid.UUID, payload: RuleEvidenceUpdate, admin_user: User = Depends(require_admin_user),
+                         db: Session = Depends(get_db)) -> Dict[str, Any]:
+    rule = db.get(ComplianceRule, rule_id)
+    if rule is None:
+        raise HTTPException(status_code=404, detail="Rule not found.")
+    changes = payload.model_dump(exclude_unset=True)
+    note = changes.pop("change_note", None)
+    if changes.get("source_regulation_id") and db.get(Regulation, changes["source_regulation_id"]) is None:
+        raise HTTPException(status_code=422, detail="The linked regulation document does not exist.")
+    changed = [k for k, v in changes.items() if getattr(rule, k) != v]
+    if not changed:
+        return _rule_detail(db, rule)
+    for k in changed:
+        setattr(rule, k, changes[k])
+    reverted = False
+    if rule.verification_status == "VERIFIED":
+        rule.verification_status = "NEEDS REVIEW"
+        rule.reviewer_metadata = {**(rule.reviewer_metadata or {}),
+                                  "status_reason": "Evidence changed after verification; verify again."}
+        reverted = True
+    db.add(RuleVersion(rule_id=rule.id, version=rule.version, snapshot_json=_rule_snapshot(rule),
+                       change_note=(note or "Evidence updated") + f" ({', '.join(changed)})"
+                       + ("; verification withdrawn" if reverted else "")))
+    log_activity(db, user_id=admin_user.id, action_type="RULE_EVIDENCE_UPDATED",
+                 description=f"Updated evidence of {rule.rule_code}: {', '.join(changed)}", entity_type="compliance_rule",
+                 entity_id=str(rule.id))
+    db.commit()
+    db.refresh(rule)
+    return _rule_detail(db, rule)
+
+
+@rules_router.post("/{rule_id}/verify")
+def verify_rule(rule_id: uuid.UUID, payload: RuleVerifyRequest, admin_user: User = Depends(require_admin_user),
+                db: Session = Depends(get_db)) -> Dict[str, Any]:
+    rule = db.get(ComplianceRule, rule_id)
+    if rule is None:
+        raise HTTPException(status_code=404, detail="Rule not found.")
+    checklist = V.verification_checklist(rule, payload.model_dump(), _has_uploaded_source(db, rule))
+    missing = V.failed(checklist)
+    if missing:
+        raise HTTPException(status_code=422, detail={
+            "message": "This rule cannot be marked VERIFIED yet.",
+            "missing": [{"key": m["key"], "label": m["label"], "detail": m["detail"]} for m in missing]})
+    now = utcnow()
+    rule.verification_status = "VERIFIED"
+    rule.reviewer_metadata = {
+        **(rule.reviewer_metadata or {}),
+        "reviewed_by": payload.reviewer_name, "reviewer_qualification": payload.reviewer_qualification,
+        "reviewed_at": now.date().isoformat(), "verified_by_account": admin_user.email,
+        "amendments_checked_through": payload.amendments_checked_through, "review_note": payload.review_note,
+        "status_reason": None,
+    }
+    db.add(RuleVersion(rule_id=rule.id, version=rule.version, snapshot_json=_rule_snapshot(rule),
+                       change_note=f"Verified by {payload.reviewer_name} ({payload.reviewer_qualification}); "
+                                   f"amendments checked through {payload.amendments_checked_through}"))
+    log_activity(db, user_id=admin_user.id, action_type="RULE_VERIFIED",
+                 description=f"{rule.rule_code} verified by {payload.reviewer_name}", entity_type="compliance_rule",
+                 entity_id=str(rule.id))
+    db.commit()
+    db.refresh(rule)
+    return _rule_detail(db, rule)
+
+
+@rules_router.post("/{rule_id}/unverify")
+def unverify_rule(rule_id: uuid.UUID, payload: RuleUnverifyRequest, admin_user: User = Depends(require_admin_user),
+                  db: Session = Depends(get_db)) -> Dict[str, Any]:
+    rule = db.get(ComplianceRule, rule_id)
+    if rule is None:
+        raise HTTPException(status_code=404, detail="Rule not found.")
+    rule.verification_status = "NEEDS REVIEW"
+    rule.reviewer_metadata = {**(rule.reviewer_metadata or {}), "status_reason": payload.reason,
+                              "unverified_by_account": admin_user.email, "unverified_at": utcnow().date().isoformat()}
+    db.add(RuleVersion(rule_id=rule.id, version=rule.version, snapshot_json=_rule_snapshot(rule),
+                       change_note=f"Verification withdrawn: {payload.reason}"))
+    log_activity(db, user_id=admin_user.id, action_type="RULE_UNVERIFIED", description=f"{rule.rule_code}: {payload.reason}",
+                 entity_type="compliance_rule", entity_id=str(rule.id))
+    db.commit()
+    db.refresh(rule)
+    return _rule_detail(db, rule)

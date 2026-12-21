@@ -57,10 +57,15 @@ FEW_SHOT = [
 ]
 
 
-def _messages(text: str) -> List[Dict[str, str]]:
+def _messages(text: str, examples: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, str]]:
+    """Fixed seed examples, then retrieved expert-approved examples (progressive active learning).
+
+    The approved examples are the closest ones to the new clause and come last, nearest the question.
+    """
     msgs: List[Dict[str, str]] = []
-    for t, out in FEW_SHOT:
-        msgs.append({"role": "user", "content": f"<clause>{t}</clause>"})
+    pairs = [(t, out) for t, out in FEW_SHOT] + [(e["text"], e["rase"]) for e in (examples or [])]
+    for t, out in pairs:
+        msgs.append({"role": "user", "content": f"<clause>{sanitize_untrusted_text(t, 3000)}</clause>"})
         msgs.append({"role": "assistant", "content": json.dumps(out)})
     return msgs
 
@@ -87,8 +92,11 @@ def llm_available() -> Dict[str, Any]:
     return {"available": ok, "provider": "groq", "model": s.groq_model, "reason": None if ok else "GROQ_API_KEY is not configured."}
 
 
-def extract_with_llm(text: str) -> Dict[str, Any]:
-    """Return {'rase', 'raw', 'valid', 'errors', 'model'}; never raises for model problems."""
+def extract_with_llm(text: str, examples: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """Return {'rase', 'raw', 'valid', 'errors', 'model'}; never raises for model problems.
+
+    ``examples``: expert-approved {text, rase} pairs added as few-shot context (in-context learning).
+    """
     status = llm_available()
     clause = f"<clause>{sanitize_untrusted_text(text, 3000)}</clause>"
     if not status["available"]:
@@ -96,7 +104,7 @@ def extract_with_llm(text: str) -> Dict[str, Any]:
     s = get_settings()
     raw: Optional[str] = None
     if status["provider"] == "groq":
-        res = generate_groq_response(system_prompt=SYSTEM_PROMPT, user_prompt=clause, history=_messages(text),
+        res = generate_groq_response(system_prompt=SYSTEM_PROMPT, user_prompt=clause, history=_messages(text, examples),
                                      temperature=0.0, max_tokens=900)
         raw = res.get("content")
         if not res.get("available"):
@@ -106,7 +114,7 @@ def extract_with_llm(text: str) -> Dict[str, Any]:
             r = httpx.post(
                 f"{s.llm_base_url.rstrip('/')}/v1/chat/completions",
                 json={"model": s.llm_model or "local", "temperature": 0.0, "max_tokens": 900,
-                      "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *_messages(text), {"role": "user", "content": clause}]},
+                      "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *_messages(text, examples), {"role": "user", "content": clause}]},
                 timeout=120,
             )
             r.raise_for_status()

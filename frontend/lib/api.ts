@@ -11,6 +11,24 @@ export class ApiError extends Error {
   }
 }
 
+/** Turn FastAPI error details (string, validation list, or {message, missing}) into readable text. */
+export function describeDetail(detail: unknown): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((d) => (d && typeof d === "object" && "msg" in d ? String((d as { msg: unknown }).msg) : String(d)))
+      .join("; ");
+  }
+  if (detail && typeof detail === "object") {
+    const o = detail as { message?: unknown; missing?: Array<{ label?: string; detail?: string | null }> };
+    const missing = Array.isArray(o.missing)
+      ? o.missing.map((m) => (m.detail ? `${m.label}: ${m.detail}` : m.label)).filter(Boolean).join("; ")
+      : "";
+    return [o.message ? String(o.message) : "", missing ? `Missing: ${missing}` : ""].filter(Boolean).join(" ") || JSON.stringify(detail);
+  }
+  return String(detail);
+}
+
 export async function apiFetch<T>(
   path: string,
   options: RequestInit = {}
@@ -45,7 +63,7 @@ export async function apiFetch<T>(
   if (!response.ok) {
     const detail =
       typeof data === "object" && data !== null && "detail" in data
-        ? String((data as { detail: unknown }).detail)
+        ? describeDetail((data as { detail: unknown }).detail)
         : `Request failed (${response.status})`;
     if (response.status === 401) {
       useAppStore.getState().logout();

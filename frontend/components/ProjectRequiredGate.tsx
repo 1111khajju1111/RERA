@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { FolderKanban, Plus } from "lucide-react";
-import { EmptyState, Skeleton, buttonClasses } from "@/components/ui/primitives";
+import { Button, EmptyState, Skeleton } from "@/components/ui/primitives";
 import type { Project } from "@/types";
 
 export function ProjectRequiredGate({
@@ -18,8 +18,8 @@ export function ProjectRequiredGate({
   if (loading) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-24 rounded-[var(--radius-card)]" />
-        <Skeleton className="h-72 rounded-[var(--radius-card)]" />
+        <Skeleton className="h-16" />
+        <Skeleton className="h-72" />
       </div>
     );
   }
@@ -27,12 +27,14 @@ export function ProjectRequiredGate({
     return (
       <EmptyState
         icon={<FolderKanban className="h-6 w-6" />}
-        title="No project selected"
-        description="Create a project on the Projects page, or pick one from the project switcher at the top, to use this page."
+        title="No Project Selected"
+        description="Create a project or launch the Guided Sample Demo from the Dashboard or Projects page to use this workspace."
         action={
-          <Link href="/projects" className={buttonClasses("primary", "sm")}>
-            <Plus className="h-4 w-4" />
-            Go to Projects
+          <Link href="/projects">
+            <Button size="sm">
+              <Plus className="h-4 w-4" />
+              Go to Projects
+            </Button>
           </Link>
         }
       />

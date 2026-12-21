@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { Ruler, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
-import { IconButton, cn } from "@/components/ui/primitives";
+import { Button } from "@/components/ui/primitives";
 import type { DetectedObject, DrawingLayer } from "@/types";
 
 interface GeometryEntity {
@@ -27,7 +27,6 @@ export function Plan2DViewer({
   objects,
   highlightedObjectId,
   onSelectObject,
-  tall = false,
 }: {
   bounds: Record<string, number>;
   geometries: GeometryEntity[];
@@ -35,8 +34,6 @@ export function Plan2DViewer({
   objects: DetectedObject[];
   highlightedObjectId: string | null;
   onSelectObject?: (obj: DetectedObject) => void;
-  /** Give the canvas most of the viewport (dedicated 2D Viewer page). */
-  tall?: boolean;
 }) {
   const [zoom, setZoom] = useState(1);
   const [measureMode, setMeasureMode] = useState(false);
@@ -80,72 +77,59 @@ export function Plan2DViewer({
       : null;
 
   return (
-    <div className="surface-card flex flex-col overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] px-4 py-2.5">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="text-[13.5px] font-semibold">2D CAD Vector Plan</span>
-          <span className="rounded-full bg-[var(--fill-secondary)] px-2 py-0.5 text-[11px] font-medium tabular-nums text-[var(--text-secondary)]">
-            {Math.round(zoom * 100)}%
-          </span>
+    <div className="surface-panel flex flex-col overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 py-2 text-xs">
+        <div className="flex items-center gap-2">
+          <span className="font-semibold">2D CAD Vector Plan</span>
           {measuredDistance && (
-            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--accent-primary)]">
+            <span className="rounded bg-[var(--accent-primary)]/20 px-2 py-0.5 font-mono text-[var(--accent-primary)]">
               Measured: {measuredDistance} m
             </span>
           )}
-          {measureMode && !measuredDistance && (
-            <span className="text-xs text-[var(--text-muted)]">Click two points on the plan</span>
-          )}
         </div>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
+        <div className="flex items-center gap-1.5">
+          <Button
+            size="sm"
+            variant={measureMode ? "primary" : "outline"}
             onClick={() => {
               setMeasureMode(!measureMode);
               setMeasurePts([]);
             }}
-            aria-pressed={measureMode}
-            className={cn(
-              "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-colors",
-              measureMode
-                ? "bg-[var(--accent-primary)] text-white"
-                : "bg-[var(--fill-secondary)] text-[var(--text-primary)] hover:bg-[var(--fill-secondary-hover)]"
-            )}
           >
             <Ruler className="h-3.5 w-3.5" />
             {measureMode ? "Measuring..." : "Measure"}
-          </button>
-          <span className="mx-1 h-5 w-px bg-[var(--border-subtle)]" aria-hidden />
-          <IconButton label="Zoom in 2D plan" onClick={() => setZoom((z) => Math.min(4, z + 0.25))} className="h-8 w-8">
-            <ZoomIn className="h-4 w-4" />
-          </IconButton>
-          <IconButton label="Zoom out 2D plan" onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))} className="h-8 w-8">
-            <ZoomOut className="h-4 w-4" />
-          </IconButton>
-          <IconButton
-            label="Reset 2D view"
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setZoom((z) => Math.min(4, z + 0.25))}
+            aria-label="Zoom in 2D plan"
+          >
+            <ZoomIn className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
+            aria-label="Zoom out 2D plan"
+          >
+            <ZoomOut className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
             onClick={() => {
               setZoom(1);
               setMeasurePts([]);
             }}
-            className="h-8 w-8"
+            aria-label="Reset 2D view"
           >
-            <RotateCcw className="h-4 w-4" />
-          </IconButton>
+            <RotateCcw className="h-3.5 w-3.5" />
+          </Button>
         </div>
       </div>
 
-      <div
-        className={cn(
-          "cad-canvas relative w-full overflow-auto",
-          tall ? "h-[62vh] min-h-[420px] lg:h-[calc(100vh-15rem)]" : "h-80 sm:h-96",
-          measureMode && "cursor-crosshair"
-        )}
-        onWheel={(e) => {
-          if (!e.ctrlKey && !e.metaKey) return;
-          e.preventDefault();
-          setZoom((z) => Math.min(4, Math.max(0.5, z + (e.deltaY < 0 ? 0.1 : -0.1))));
-        }}
-      >
+      <div className="relative h-80 w-full overflow-auto bg-[#000000] sm:h-96">
         <svg
           viewBox={viewBox}
           onClick={handleSvgClick}
@@ -163,7 +147,7 @@ export function Plan2DViewer({
               <path
                 d="M 2 0 L 0 0 0 2"
                 fill="none"
-                style={{ stroke: "var(--cad-grid)" }}
+                stroke="rgba(189, 189, 189, 0.12)"
                 strokeWidth="0.05"
               />
             </pattern>
@@ -173,7 +157,7 @@ export function Plan2DViewer({
             y={-(minY + height + pad * 2)}
             width={width + pad * 4}
             height={height + pad * 4}
-            fill="url(#cad-grid)"
+            fill="url(#bdbdbd-grid)"
           />
 
           {/* Raw CAD Geometries */}
@@ -190,7 +174,7 @@ export function Plan2DViewer({
                   y1={-p1[1]}
                   x2={p2[0]}
                   y2={-p2[1]}
-                  style={{ stroke: "var(--cad-line)" }}
+                  stroke="#BDBDBD"
                   strokeWidth={0.09}
                 />
               );
@@ -208,7 +192,7 @@ export function Plan2DViewer({
                   key={g.id}
                   points={ptsStr}
                   fill="none"
-                  style={{ stroke: isSite ? "var(--cad-site)" : "var(--cad-line)" }}
+                  stroke={isSite ? "#F2F2F2" : "#BDBDBD"}
                   strokeDasharray={isSite ? "0.4 0.25" : undefined}
                   strokeWidth={isSite ? 0.12 : 0.1}
                 />
@@ -222,7 +206,7 @@ export function Plan2DViewer({
                   cy={-g.coordinates.center[1]}
                   r={g.coordinates.radius_m || 0.25}
                   fill="none"
-                  style={{ stroke: "var(--cad-line)" }}
+                  stroke="#FFFFFF"
                   strokeWidth={0.08}
                 />
               );
@@ -236,7 +220,7 @@ export function Plan2DViewer({
                   x={pt[0]}
                   y={-pt[1]}
                   fontSize={0.48}
-                  style={{ fill: "var(--cad-text)" }}
+                  fill="#BDBDBD"
                 >
                   {g.coordinates.text}
                 </text>
@@ -260,10 +244,12 @@ export function Plan2DViewer({
                 width={bw}
                 height={bh}
                 onClick={() => onSelectObject?.(o)}
-                style={{
-                  fill: isHighlighted ? "var(--cad-hl-fill)" : "var(--cad-obj-fill)",
-                  stroke: isHighlighted ? "var(--cad-hl)" : "var(--cad-obj)",
-                }}
+                fill={
+                  isHighlighted
+                    ? "rgba(255, 255, 255, 0.28)"
+                    : "rgba(255, 255, 255, 0.04)"
+                }
+                stroke={isHighlighted ? "#FFFFFF" : "rgba(255, 255, 255, 0.25)"}
                 strokeWidth={isHighlighted ? 0.16 : 0.04}
                 className="cursor-pointer"
               />
@@ -277,7 +263,7 @@ export function Plan2DViewer({
               cx={pt[0]}
               cy={-pt[1]}
               r={0.2}
-              style={{ fill: "var(--cad-hl)" }}
+              fill="#FFFFFF"
             />
           ))}
           {measurePts.length === 2 && (
@@ -286,7 +272,7 @@ export function Plan2DViewer({
               y1={-measurePts[0][1]}
               x2={measurePts[1][0]}
               y2={-measurePts[1][1]}
-              style={{ stroke: "var(--cad-hl)" }}
+              stroke="#FFFFFF"
               strokeWidth={0.12}
               strokeDasharray="0.25 0.2"
             />

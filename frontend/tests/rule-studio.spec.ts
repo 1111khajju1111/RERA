@@ -27,9 +27,7 @@ test("Andhra Pradesh audit shows rule-by-rule reasoning", async ({ page }, info)
   await page.getByTestId("project-create-form").getByRole("button", { name: "Create project" }).click();
   await page.waitForURL(/\/projects\/.+/);
 
-  await page.goto("/drawings");
-  await page.getByTestId("drawing-file-input").setInputFiles(require("path").resolve(__dirname, "../../sample-data/sample_noncompliant_residence.dxf"));
-  await expect(page.getByText("sample_noncompliant_residence.dxf").first()).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Load Violation Sample" }).click();
   await page.getByLabel("Which value to supply").selectOption("building_height_m");
   await page.getByLabel("Value to supply", { exact: true }).fill("6.5");
   await page.getByRole("button", { name: "Save Parameter" }).click();
@@ -37,8 +35,8 @@ test("Andhra Pradesh audit shows rule-by-rule reasoning", async ({ page }, info)
   await page.getByLabel("Value to supply", { exact: true }).fill("140");
   await page.getByRole("button", { name: "Save Parameter" }).click();
 
-  await page.goto("/compliance");
-  await page.getByRole("button", { name: /Run Compliance Audit/ }).first().click();
+  await page.getByRole("button", { name: "Compliance Audit" }).first().click();
+  await page.getByRole("button", { name: /Run Compliance Audit/ }).click();
   await expect(page.getByText("AP-CORR-01").first()).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("UDCPR-CORR-01")).toHaveCount(0);
 

@@ -6,11 +6,12 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Sun, Moon } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { useAppStore } from "@/stores/useAppStore";
-import { AuthLayout } from "@/components/AuthLayout";
+import { BrandLogo } from "@/components/BrandLogo";
 import type { UserProfile } from "@/types";
-import { Button, Field, Input } from "@/components/ui/primitives";
+import { Button, Card, Input } from "@/components/ui/primitives";
 
 const registerSchema = z.object({
   full_name: z.string().min(2, "Full name is required"),
@@ -24,7 +25,7 @@ type RegisterValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { setAuth, pushToast } = useAppStore();
+  const { setAuth, pushToast, theme, toggleTheme } = useAppStore();
   const [submitting, setSubmitting] = useState(false);
 
   const {
@@ -65,40 +66,110 @@ export default function RegisterPage() {
   };
 
   return (
-    <AuthLayout
-      title="Create your account"
-      subtitle="Audit building plans against the rules for their location, with every result traced to its source."
-      footer={
-        <>
+    <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 py-8">
+      <button
+        onClick={toggleTheme}
+        className="fixed right-4 top-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-primary)] cursor-pointer"
+        aria-label="Toggle theme"
+      >
+        {theme === "dark" ? (
+          <Sun className="h-4 w-4 text-[var(--status-review)]" />
+        ) : (
+          <Moon className="h-4 w-4 text-[var(--accent-primary)]" />
+        )}
+      </button>
+
+      <Card className="w-full max-w-md p-7">
+        <div className="mb-5">
+          <BrandLogo size={38} />
+        </div>
+        <div className="mb-5">
+          <h1 className="text-xl font-bold tracking-tight">
+            Create Auditor Account
+          </h1>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Register to analyze CAD/BIM models and generate compliance audits
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+              Full Name
+            </label>
+            <Input placeholder="Er. Aarav Mehta" {...register("full_name")} />
+            {errors.full_name && (
+              <p className="mt-1 text-xs text-[var(--status-fail)]">
+                {errors.full_name.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+              Email
+            </label>
+            <Input
+              type="email"
+              placeholder="aarav@engineering.in"
+              {...register("email")}
+            />
+            {errors.email && (
+              <p className="mt-1 text-xs text-[var(--status-fail)]">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+              Password (min 8 chars)
+            </label>
+            <Input
+              type="password"
+              placeholder="••••••••"
+              {...register("password")}
+            />
+            {errors.password && (
+              <p className="mt-1 text-xs text-[var(--status-fail)]">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                Organization
+              </label>
+              <Input
+                placeholder="Urban Design Studio"
+                {...register("organization")}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                Professional Role
+              </label>
+              <Input
+                placeholder="Structural / Civil Engineer"
+                {...register("professional_role")}
+              />
+            </div>
+          </div>
+
+          <Button type="submit" disabled={submitting} className="mt-2 w-full">
+            {submitting ? "Creating Account..." : "Register & Enter"}
+          </Button>
+        </form>
+
+        <p className="mt-4 text-center text-xs text-[var(--text-secondary)]">
           Already registered?{" "}
-          <Link href="/login" className="font-medium text-[var(--accent-primary)] hover:underline">
+          <Link
+            href="/login"
+            className="font-medium text-[var(--accent-primary)] hover:underline"
+          >
             Sign in
           </Link>
-        </>
-      }
-    >
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
-        <Field label="Full name" htmlFor="rg-name" required error={errors.full_name?.message}>
-          <Input id="rg-name" autoComplete="name" placeholder="Er. Aarav Mehta" aria-invalid={Boolean(errors.full_name)} {...register("full_name")} />
-        </Field>
-        <Field label="Email" htmlFor="rg-email" required error={errors.email?.message}>
-          <Input id="rg-email" type="email" autoComplete="email" placeholder="aarav@engineering.in" aria-invalid={Boolean(errors.email)} {...register("email")} />
-        </Field>
-        <Field label="Password" htmlFor="rg-pass" required error={errors.password?.message} description="At least 8 characters.">
-          <Input id="rg-pass" type="password" autoComplete="new-password" placeholder="••••••••" aria-invalid={Boolean(errors.password)} {...register("password")} />
-        </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Organization" htmlFor="rg-org">
-            <Input id="rg-org" placeholder="Urban Design Studio" {...register("organization")} />
-          </Field>
-          <Field label="Role" htmlFor="rg-role">
-            <Input id="rg-role" placeholder="Structural / Civil Engineer" {...register("professional_role")} />
-          </Field>
-        </div>
-        <Button type="submit" size="lg" loading={submitting} className="mt-1 w-full">
-          {submitting ? "Creating Account..." : "Register & Enter"}
-        </Button>
-      </form>
-    </AuthLayout>
+        </p>
+      </Card>
+    </div>
   );
 }

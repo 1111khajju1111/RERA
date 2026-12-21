@@ -1,0 +1,840 @@
+{
+ "name": "rase_phrasing_variants",
+ "task_type": "rase_extraction",
+ "synthetic": true,
+ "notice": "SYNTHETIC. Clauses written by the project team to use wording the rule-based converter was NOT built for (e.g. 'passage', 'front yard', 'going', 'covered area'). Used only to measure whether the learning loop picks up new vocabulary from expert-approved rules (experiment E4). The 'pool' split plays the role of drafts an expert reviews; the 'test' split is never shown to the learner. Labels are author-written, not expert-reviewed. Do not report these numbers as accuracy on real regulations.",
+ "licence": "CC-BY-4.0, project team",
+ "ground_truth_source": "Project-team RASE annotations (synthetic, not expert-reviewed)",
+ "records": [
+  {
+   "id": "PV-P01",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The clear width of every passage shall not be less than 1.2 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1.2,
+      "unit": "m",
+      "text": "not be less than 1.2 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P02",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "Every passageway serving the classrooms shall have a minimum width of 1.5 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1.5,
+      "unit": "m",
+      "text": "minimum width of 1.5 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P03",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "A lobby giving access to flats shall be at least 1.8 m wide.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1.8,
+      "unit": "m",
+      "text": "at least 1.8 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P04",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The front open space shall not be less than 3 m for plots up to 300 sq.m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "front_setback_m",
+      "op": ">=",
+      "value": 3,
+      "unit": "m",
+      "text": "not be less than 3 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "plot_area_sqm",
+      "op": "<=",
+      "value": 300,
+      "text": "plots up to 300 sq.m",
+      "unit": "sqm"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P05",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "A rear yard of minimum 2 m depth shall be kept open to sky.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "rear_setback_m",
+      "op": ">=",
+      "value": 2,
+      "unit": "m",
+      "text": "minimum 2 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P06",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The open space on each side shall be at least 1.5 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "side_setback_left_m",
+      "op": ">=",
+      "value": 1.5,
+      "unit": "m",
+      "text": "at least 1.5 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P07",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The built-up area shall not exceed 60 percent of the plot area.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "ground_coverage_pct",
+      "op": "<=",
+      "value": 60,
+      "unit": "%",
+      "text": "not exceed 60 percent"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P08",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The covered area of the building shall not be more than 65 percent.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "ground_coverage_pct",
+      "op": "<=",
+      "value": 65,
+      "unit": "%",
+      "text": "not be more than 65 percent"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P09",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The height of the structure shall not exceed 15 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "building_height_m",
+      "op": "<=",
+      "value": 15,
+      "unit": "m",
+      "text": "not exceed 15 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P10",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The going of each step shall be minimum 25 cm.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "stair_tread_cm",
+      "op": ">=",
+      "value": 25,
+      "unit": "cm",
+      "text": "minimum 25 cm"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P11",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "Each step shall have a going of not less than 27 cm.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "stair_tread_cm",
+      "op": ">=",
+      "value": 27,
+      "unit": "cm",
+      "text": "not less than 27 cm"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P12",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The number of car spaces shall be at least 2 per dwelling unit.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "parking_spaces",
+      "op": ">=",
+      "value": 2,
+      "unit": "spaces",
+      "text": "at least 2"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P13",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "Vehicle bays shall be not less than 4 for the building.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "parking_spaces",
+      "op": ">=",
+      "value": 4,
+      "unit": "spaces",
+      "text": "not less than 4"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P14",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "Every bedroom shall have a minimum area of 9.5 sq.m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "min_habitable_room_area_sqm",
+      "op": ">=",
+      "value": 9.5,
+      "unit": "sqm",
+      "text": "minimum area of 9.5 sq.m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P15",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The width of a bedroom shall not be less than 2.4 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "min_habitable_room_width_m",
+      "op": ">=",
+      "value": 2.4,
+      "unit": "m",
+      "text": "not be less than 2.4 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P16",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "In educational buildings, the passage shall not be less than 2 m wide.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 2,
+      "unit": "m",
+      "text": "not be less than 2 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.occupancy_type",
+      "op": "in",
+      "value": [
+       "Educational"
+      ],
+      "text": "Educational"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P17",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "A front yard of not less than 6 m shall be provided.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "front_setback_m",
+      "op": ">=",
+      "value": 6,
+      "unit": "m",
+      "text": "not less than 6 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P18",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The rear open space shall be a minimum of 3 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "rear_setback_m",
+      "op": ">=",
+      "value": 3,
+      "unit": "m",
+      "text": "minimum of 3 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P19",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "Side yards shall have a width of at least 2 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "side_setback_left_m",
+      "op": ">=",
+      "value": 2,
+      "unit": "m",
+      "text": "at least 2 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P20",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The maximum height of the structure shall be 12 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "building_height_m",
+      "op": "<=",
+      "value": 12,
+      "unit": "m",
+      "text": "maximum height of the structure shall be 12 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P21",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "Plot coverage shall not exceed 50 percent.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "ground_coverage_pct",
+      "op": "<=",
+      "value": 50,
+      "unit": "%",
+      "text": "not exceed 50 percent"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P22",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The corridor shall not be less than 1.2 m wide.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1.2,
+      "unit": "m",
+      "text": "not be less than 1.2 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P23",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "Each passage leading to an exit shall be not less than 1 m in width.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1,
+      "unit": "m",
+      "text": "not less than 1 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-P24",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The covered area shall be at most 70 percent of the site.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "ground_coverage_pct",
+      "op": "<=",
+      "value": 70,
+      "unit": "%",
+      "text": "at most 70 percent"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "pool"
+  },
+  {
+   "id": "PV-T01",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "A passage connecting the wards shall be at least 2.4 m wide.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 2.4,
+      "unit": "m",
+      "text": "at least 2.4 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T02",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The lobby in front of the lifts shall have a minimum width of 2 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 2,
+      "unit": "m",
+      "text": "minimum width of 2 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T03",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The front open space shall be not less than 4 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "front_setback_m",
+      "op": ">=",
+      "value": 4,
+      "unit": "m",
+      "text": "not less than 4 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T04",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "A rear yard of not less than 3 m shall be left open.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "rear_setback_m",
+      "op": ">=",
+      "value": 3,
+      "unit": "m",
+      "text": "not less than 3 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T05",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The side open space shall not be less than 1 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "side_setback_left_m",
+      "op": ">=",
+      "value": 1,
+      "unit": "m",
+      "text": "not be less than 1 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T06",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The built-up area shall be not more than 55 percent.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "ground_coverage_pct",
+      "op": "<=",
+      "value": 55,
+      "unit": "%",
+      "text": "not more than 55 percent"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T07",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The height of the structure shall not be more than 10 m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "building_height_m",
+      "op": "<=",
+      "value": 10,
+      "unit": "m",
+      "text": "not be more than 10 m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T08",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The going shall not be less than 30 cm in public buildings.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "stair_tread_cm",
+      "op": ">=",
+      "value": 30,
+      "unit": "cm",
+      "text": "not be less than 30 cm"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T09",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The number of car spaces shall not be less than 3.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "parking_spaces",
+      "op": ">=",
+      "value": 3,
+      "unit": "spaces",
+      "text": "not be less than 3"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T10",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "Every bedroom shall have an area of not less than 10 sq.m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "min_habitable_room_area_sqm",
+      "op": ">=",
+      "value": 10,
+      "unit": "sqm",
+      "text": "not less than 10 sq.m"
+     }
+    ],
+    "applicability": [],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T11",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "In educational buildings every passageway shall be at least 1.8 m wide.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "corridor_width_m",
+      "op": ">=",
+      "value": 1.8,
+      "unit": "m",
+      "text": "at least 1.8 m"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "context.occupancy_type",
+      "op": "in",
+      "value": [
+       "Educational"
+      ],
+      "text": "Educational"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  },
+  {
+   "id": "PV-T12",
+   "source": "Synthetic paraphrase written by the project team",
+   "text": "The covered area shall not exceed 40 percent for plots above 500 sq.m.",
+   "gold_rase": {
+    "requirements": [
+     {
+      "id": "R1",
+      "param": "ground_coverage_pct",
+      "op": "<=",
+      "value": 40,
+      "unit": "%",
+      "text": "not exceed 40 percent"
+     }
+    ],
+    "applicability": [
+     {
+      "id": "A1",
+      "param": "plot_area_sqm",
+      "op": ">",
+      "value": 500,
+      "text": "plots above 500 sq.m",
+      "unit": "sqm"
+     }
+    ],
+    "selection": [],
+    "exceptions": [],
+    "requirement_logic": "all"
+   },
+   "split": "test"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph In[Inputs]
+    D[DXF / IFC drawing]
+    T[Regulation text]
+    C[Project context<br/>State, city, occupancy]
+  end
+  subgraph X[Extraction]
+    P[CAD parser<br/>units, rooms, setbacks]
+    M[Measurements<br/>value, unit, confidence,<br/>source entity]
+  end
+  subgraph R[Rules]
+    S[Rule Studio<br/>rule-based or LLM converter]
+    H[Human review<br/>edit, test, approve]
+    L[(Rule register<br/>versioned, sourced)]
+    V[Verification gate<br/>official text + reviewer]
+  end
+  E[RASE engine<br/>three-valued logic]
+  O[Verdict + decision trace<br/>PASS / FAIL / NEEDS REVIEW]
+  Rep[Reports PDF / DOCX / XLSX]
+  A[RAG assistant<br/>explains, never decides]
+  D --> P --> M --> E
+  T --> S --> H --> L
+  V --> L
+  C --> E
+  L --> E --> O --> Rep
+  O -.-> A
+  H -. approved rules teach .-> S

@@ -96,3 +96,18 @@ The experiment runner then reports E2 on real plans, plus the mean absolute erro
 | 1 | Collect 100 clauses and 20 plans; brief the annotators with this page |
 | 2 | Double labelling |
 | 3 | Adjudication; run `run_experiments.py`; update the paper tables |
+
+## What the experiment script reports once your data is in place
+
+Put the adjudicated drawing labels in `data/compliance_real_cases.json` (built by `build_dataset.py drawings`)
+and the DXF files in `data/drawings/`, and the held-out clauses in `data/rase_clauses_test.json`. Then run
+`python ../research/experiments/run_experiments.py` from `backend/`. Without any code change it adds:
+
+- E1 on the held-out clauses (clause F1 and structural similarity with bootstrap 95 % intervals);
+- E2 on real plans: agreement, Cohen's κ, the confusion matrix with NEEDS REVIEW kept separate, and Wilson 95 %
+  intervals for the false PASS, unsafe PASS, false FAIL and abstention rates, plus measurement error (MAE) where a
+  reference value was recorded;
+- a SHA-256 fingerprint of every input file, so anyone can check that a rerun used the same data.
+
+Keep drawings from the same project (or near-copies of one plan) on one side of the split only. Never tune the
+parser or the rules on a drawing that is in the held-out set.

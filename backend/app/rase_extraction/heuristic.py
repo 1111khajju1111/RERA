@@ -84,8 +84,14 @@ def _sentences(text: str) -> List[str]:
     return out
 
 
-def extract(text: str) -> Dict[str, Any]:
-    """Return {'rase': spec, 'unmapped': [...]} for one regulation clause."""
+def extract(text: str, extra_patterns: Optional[List[Tuple[str, str, str]]] = None) -> Dict[str, Any]:
+    """Return {'rase': spec, 'unmapped': [...]} for one regulation clause.
+
+    ``extra_patterns`` are learned (regex, parameter, unit) cues from expert-approved rules
+    (see active_learning.py). They rank after the built-in patterns, so learning can add
+    vocabulary but never overrides a built-in match.
+    """
+    table = PARAM_PATTERNS + list(extra_patterns or [])
     low_all = text.lower()
     requirements: List[Dict[str, Any]] = []
     applicability: List[Dict[str, Any]] = []
@@ -134,7 +140,7 @@ def extract(text: str) -> Dict[str, Any]:
     # requirements: one per numeric constraint, mapped to the parameter named closest before it
     for sent in _sentences(text):
         low = sent.lower()
-        pm_bool = _param_for(low, PARAM_PATTERNS)
+        pm_bool = _param_for(low, table)
         if pm_bool and pm_bool[1] == "bool" and re.search(r"\b(shall|must)\b", low):
             if re.search(r"\bprovided\b|\bdisclose", low):
                 requirements.append({"id": f"R{len(requirements) + 1}", "param": pm_bool[0], "op": "is_true",
@@ -150,7 +156,7 @@ def extract(text: str) -> Dict[str, Any]:
         prev_end = 0
         for start, end, op, v, u in found:
             seg = low[prev_end:end]
-            pm = _param_for(seg, PARAM_PATTERNS) or _param_for(low[:end], PARAM_PATTERNS)
+            pm = _param_for(seg, table) or _param_for(low[:end], table)
             prev_end = end
             if pm is None:
                 unmapped.append(f"Number {v} {u or ''} found but no known parameter: '{sent.strip()[:80]}'")
@@ -161,7 +167,7 @@ def extract(text: str) -> Dict[str, Any]:
             requirements.append({"id": f"R{len(requirements) + 1}", "param": pm[0], "op": op, "value": float(v),
                                  "unit": _unit(u, pm[1]), "text": low[start:end].strip()[:160]})
     if not requirements:
-        pm = _param_for(low_all, PARAM_PATTERNS)
+        pm = _param_for(low_all, table)
         if pm and pm[1] == "bool" and re.search(r"\b(shall|must)\b", low_all):
             requirements.append({"id": "R1", "param": pm[0], "op": "is_true", "unit": "bool", "text": text.strip()[:160]})
     return {

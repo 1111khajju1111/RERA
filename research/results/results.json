@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-12T18:27:35",
- "commit": "1ff10e6",
+ "generated_at": "2026-12-21T08:15:18",
+ "commit": "unknown",
  "python": "3.13.18",
  "rules": 24,
  "E1_extraction": {
@@ -22,7 +22,7 @@
     "value_accuracy": 1.0,
     "exact_rule_rate": 0.882353,
     "valid_output_rate": 1.0,
-    "latency_mean_ms": 0.161
+    "latency_mean_ms": 0.192
    },
    "per_class": {
     "requirements": {
@@ -232,7 +232,23 @@
    ],
    "curves": {},
    "warnings": [],
-   "n": 17
+   "n": 17,
+   "ci": {
+    "clause_f1": {
+     "estimate": 0.9444,
+     "low": 0.8462,
+     "high": 1.0,
+     "n": 17,
+     "method": "percentile bootstrap, 2000 resamples, seed 7"
+    },
+    "structural_similarity": {
+     "estimate": 0.9042,
+     "low": 0.817,
+     "high": 0.9652,
+     "n": 17,
+     "method": "percentile bootstrap, 2000 resamples, seed 7"
+    }
+   }
   },
   "development/llm": {
    "skipped": "GROQ_API_KEY is not configured."
@@ -263,6 +279,103 @@
     "NOT DETECTED": 3,
     "NEEDS REVIEW": 6,
     "NOT APPLICABLE": 1
+   },
+   "rates": {
+    "agreement": {
+     "estimate": 1.0,
+     "low": 0.8794,
+     "high": 1.0,
+     "successes": 28,
+     "n": 28,
+     "method": "Wilson 95%"
+    },
+    "false_pass_rate": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.3244,
+     "successes": 0,
+     "n": 8,
+     "method": "Wilson 95%"
+    },
+    "unsafe_pass_rate": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.1759,
+     "successes": 0,
+     "n": 18,
+     "method": "Wilson 95%"
+    },
+    "false_fail_rate": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.2775,
+     "successes": 0,
+     "n": 10,
+     "method": "Wilson 95%"
+    },
+    "abstention_rate": {
+     "estimate": 0.3214,
+     "low": 0.1793,
+     "high": 0.5066,
+     "successes": 9,
+     "n": 28,
+     "method": "Wilson 95%"
+    },
+    "abstention_when_decidable": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.1759,
+     "successes": 0,
+     "n": 18,
+     "method": "Wilson 95%"
+    }
+   },
+   "confusion_matrix": {
+    "labels": [
+     "PASS",
+     "FAIL",
+     "NOT DETECTED",
+     "NEEDS REVIEW",
+     "NOT APPLICABLE"
+    ],
+    "matrix": [
+     [
+      10,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      8,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      3,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      6,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      1
+     ]
+    ],
+    "axes": "rows = expected, columns = predicted"
    }
   },
   "andhra_pradesh": {
@@ -289,6 +402,103 @@
     "NOT APPLICABLE": 6,
     "NEEDS REVIEW": 5,
     "NOT DETECTED": 3
+   },
+   "rates": {
+    "agreement": {
+     "estimate": 1.0,
+     "low": 0.9036,
+     "high": 1.0,
+     "successes": 36,
+     "n": 36,
+     "method": "Wilson 95%"
+    },
+    "false_pass_rate": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.2281,
+     "successes": 0,
+     "n": 13,
+     "method": "Wilson 95%"
+    },
+    "unsafe_pass_rate": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.1246,
+     "successes": 0,
+     "n": 27,
+     "method": "Wilson 95%"
+    },
+    "false_fail_rate": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.2991,
+     "successes": 0,
+     "n": 9,
+     "method": "Wilson 95%"
+    },
+    "abstention_rate": {
+     "estimate": 0.2222,
+     "low": 0.1172,
+     "high": 0.3808,
+     "successes": 8,
+     "n": 36,
+     "method": "Wilson 95%"
+    },
+    "abstention_when_decidable": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.1487,
+     "successes": 0,
+     "n": 22,
+     "method": "Wilson 95%"
+    }
+   },
+   "confusion_matrix": {
+    "labels": [
+     "PASS",
+     "FAIL",
+     "NOT DETECTED",
+     "NEEDS REVIEW",
+     "NOT APPLICABLE"
+    ],
+    "matrix": [
+     [
+      9,
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      13,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      3,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      5,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0,
+      6
+     ]
+    ],
+    "axes": "rows = expected, columns = predicted"
    }
   },
   "drawings_end_to_end": {
@@ -310,7 +520,163 @@
     "applicability_errors": 0
    },
    "disagreements": 8,
-   "disagreements_that_are_abstentions": 8
+   "disagreements_that_are_abstentions": 8,
+   "rates": {
+    "agreement": {
+     "estimate": 0.9167,
+     "low": 0.8441,
+     "high": 0.9572,
+     "successes": 88,
+     "n": 96,
+     "method": "Wilson 95%"
+    },
+    "false_pass_rate": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.1072,
+     "successes": 0,
+     "n": 32,
+     "method": "Wilson 95%"
+    },
+    "unsafe_pass_rate": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.1072,
+     "successes": 0,
+     "n": 32,
+     "method": "Wilson 95%"
+    },
+    "false_fail_rate": {
+     "estimate": 0.0,
+     "low": 0.0,
+     "high": 0.0566,
+     "successes": 0,
+     "n": 64,
+     "method": "Wilson 95%"
+    },
+    "abstention_rate": {
+     "estimate": 0.0833,
+     "low": 0.0428,
+     "high": 0.1559,
+     "successes": 8,
+     "n": 96,
+     "method": "Wilson 95%"
+    },
+    "abstention_when_decidable": {
+     "estimate": 0.0833,
+     "low": 0.0428,
+     "high": 0.1559,
+     "successes": 8,
+     "n": 96,
+     "method": "Wilson 95%"
+    }
+   },
+   "kappa_ci": {
+    "estimate": 0.8286,
+    "low": 0.7219,
+    "high": 0.9313,
+    "n": 96,
+    "method": "percentile bootstrap, 2000 resamples, seed 7"
+   },
+   "confusion_matrix": {
+    "labels": [
+     "PASS",
+     "FAIL",
+     "NEEDS REVIEW"
+    ],
+    "matrix": [
+     [
+      60,
+      0,
+      4
+     ],
+     [
+      0,
+      28,
+      4
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ],
+    "axes": "rows = expected, columns = predicted"
+   },
+   "error_analysis": [
+    {
+     "case_id": "plan_11:UDCPR-COV-01",
+     "drawing": "plan_11.dxf",
+     "rule_code": "UDCPR-COV-01",
+     "expected_status": "PASS",
+     "predicted_status": "NEEDS REVIEW",
+     "engine": "Our reading of the ground coverage has low confidence (0.50).",
+     "note": null
+    },
+    {
+     "case_id": "plan_11:UDCPR-SB-REAR-01",
+     "drawing": "plan_11.dxf",
+     "rule_code": "UDCPR-SB-REAR-01",
+     "expected_status": "FAIL",
+     "predicted_status": "NEEDS REVIEW",
+     "engine": "Our reading of the rear setback (open space at the back) has low confidence (0.45).",
+     "note": null
+    },
+    {
+     "case_id": "plan_11:UDCPR-SB-SIDE-L-01",
+     "drawing": "plan_11.dxf",
+     "rule_code": "UDCPR-SB-SIDE-L-01",
+     "expected_status": "PASS",
+     "predicted_status": "NEEDS REVIEW",
+     "engine": "Our reading of the left side setback has low confidence (0.45).",
+     "note": null
+    },
+    {
+     "case_id": "plan_11:UDCPR-SB-SIDE-R-01",
+     "drawing": "plan_11.dxf",
+     "rule_code": "UDCPR-SB-SIDE-R-01",
+     "expected_status": "FAIL",
+     "predicted_status": "NEEDS REVIEW",
+     "engine": "Our reading of the right side setback has low confidence (0.45).",
+     "note": null
+    },
+    {
+     "case_id": "plan_11:UDCPR-CORR-01",
+     "drawing": "plan_11.dxf",
+     "rule_code": "UDCPR-CORR-01",
+     "expected_status": "FAIL",
+     "predicted_status": "NEEDS REVIEW",
+     "engine": "Our reading of the corridor width has low confidence (0.45).",
+     "note": null
+    },
+    {
+     "case_id": "plan_11:UDCPR-STAIR-01",
+     "drawing": "plan_11.dxf",
+     "rule_code": "UDCPR-STAIR-01",
+     "expected_status": "PASS",
+     "predicted_status": "NEEDS REVIEW",
+     "engine": "Our reading of the staircase width has low confidence (0.45).",
+     "note": null
+    },
+    {
+     "case_id": "plan_11:UDCPR-ROOM-AREA-01",
+     "drawing": "plan_11.dxf",
+     "rule_code": "UDCPR-ROOM-AREA-01",
+     "expected_status": "PASS",
+     "predicted_status": "NEEDS REVIEW",
+     "engine": "Our reading of the smallest habitable room area has low confidence (0.48).",
+     "note": null
+    },
+    {
+     "case_id": "plan_11:UDCPR-ROOM-WIDTH-01",
+     "drawing": "plan_11.dxf",
+     "rule_code": "UDCPR-ROOM-WIDTH-01",
+     "expected_status": "FAIL",
+     "predicted_status": "NEEDS REVIEW",
+     "engine": "Our reading of the smallest habitable room width has low confidence (0.48).",
+     "note": null
+    }
+   ]
   },
   "real_plans": {
    "skipped": "no expert-labelled real plans yet (research/labelling_kit)"
@@ -343,6 +709,275 @@
     "checked": 57,
     "violations": []
    }
+  }
+ },
+ "E4_active_learning": {
+  "pool": 24,
+  "test": 12,
+  "batch": 4,
+  "seeds": 20,
+  "strategies": {
+   "paper_high_first": {
+    "curve": [
+     {
+      "round": 0,
+      "reviewed": 0,
+      "clause_f1": 0.25,
+      "exact_rule_rate": 0.0,
+      "structural_similarity": 0.3463,
+      "lexicon": 0.0
+     },
+     {
+      "round": 1,
+      "reviewed": 4,
+      "clause_f1": 0.4078,
+      "exact_rule_rate": 0.1542,
+      "structural_similarity": 0.499,
+      "lexicon": 3.35
+     },
+     {
+      "round": 2,
+      "reviewed": 8,
+      "clause_f1": 0.5541,
+      "exact_rule_rate": 0.3167,
+      "structural_similarity": 0.607,
+      "lexicon": 7.5
+     },
+     {
+      "round": 3,
+      "reviewed": 12,
+      "clause_f1": 0.6698,
+      "exact_rule_rate": 0.4667,
+      "structural_similarity": 0.7063,
+      "lexicon": 11.4
+     },
+     {
+      "round": 4,
+      "reviewed": 16,
+      "clause_f1": 0.7605,
+      "exact_rule_rate": 0.6208,
+      "structural_similarity": 0.8188,
+      "lexicon": 14.95
+     },
+     {
+      "round": 5,
+      "reviewed": 20,
+      "clause_f1": 0.8403,
+      "exact_rule_rate": 0.7417,
+      "structural_similarity": 0.8796,
+      "lexicon": 17.9
+     },
+     {
+      "round": 6,
+      "reviewed": 24,
+      "clause_f1": 0.8889,
+      "exact_rule_rate": 0.8333,
+      "structural_similarity": 0.9345,
+      "lexicon": 23.0
+     }
+    ],
+    "area_under_f1_curve": 0.6245,
+    "rounds_to_90pct_of_final": 5,
+    "drafts_needing_correction": 14.95,
+    "reviewed_total": 24
+   },
+   "uncertainty_first": {
+    "curve": [
+     {
+      "round": 0,
+      "reviewed": 0,
+      "clause_f1": 0.25,
+      "exact_rule_rate": 0.0,
+      "structural_similarity": 0.3463,
+      "lexicon": 0.0
+     },
+     {
+      "round": 1,
+      "reviewed": 4,
+      "clause_f1": 0.5091,
+      "exact_rule_rate": 0.2833,
+      "structural_similarity": 0.6157,
+      "lexicon": 6.1
+     },
+     {
+      "round": 2,
+      "reviewed": 8,
+      "clause_f1": 0.6787,
+      "exact_rule_rate": 0.525,
+      "structural_similarity": 0.7882,
+      "lexicon": 13.1
+     },
+     {
+      "round": 3,
+      "reviewed": 12,
+      "clause_f1": 0.8201,
+      "exact_rule_rate": 0.7542,
+      "structural_similarity": 0.9248,
+      "lexicon": 20.0
+     },
+     {
+      "round": 4,
+      "reviewed": 16,
+      "clause_f1": 0.8761,
+      "exact_rule_rate": 0.8375,
+      "structural_similarity": 0.9577,
+      "lexicon": 22.9
+     },
+     {
+      "round": 5,
+      "reviewed": 20,
+      "clause_f1": 0.8864,
+      "exact_rule_rate": 0.8417,
+      "structural_similarity": 0.9498,
+      "lexicon": 23.2
+     },
+     {
+      "round": 6,
+      "reviewed": 24,
+      "clause_f1": 0.8889,
+      "exact_rule_rate": 0.8333,
+      "structural_similarity": 0.9345,
+      "lexicon": 23.0
+     }
+    ],
+    "area_under_f1_curve": 0.7013,
+    "rounds_to_90pct_of_final": 3,
+    "drafts_needing_correction": 15.3,
+    "reviewed_total": 24
+   },
+   "random": {
+    "curve": [
+     {
+      "round": 0,
+      "reviewed": 0,
+      "clause_f1": 0.25,
+      "exact_rule_rate": 0.0,
+      "structural_similarity": 0.3463,
+      "lexicon": 0.0
+     },
+     {
+      "round": 1,
+      "reviewed": 4,
+      "clause_f1": 0.479,
+      "exact_rule_rate": 0.25,
+      "structural_similarity": 0.595,
+      "lexicon": 5.3
+     },
+     {
+      "round": 2,
+      "reviewed": 8,
+      "clause_f1": 0.6299,
+      "exact_rule_rate": 0.4542,
+      "structural_similarity": 0.746,
+      "lexicon": 11.2
+     },
+     {
+      "round": 3,
+      "reviewed": 12,
+      "clause_f1": 0.714,
+      "exact_rule_rate": 0.5875,
+      "structural_similarity": 0.836,
+      "lexicon": 15.3
+     },
+     {
+      "round": 4,
+      "reviewed": 16,
+      "clause_f1": 0.8112,
+      "exact_rule_rate": 0.7208,
+      "structural_similarity": 0.889,
+      "lexicon": 18.8
+     },
+     {
+      "round": 5,
+      "reviewed": 20,
+      "clause_f1": 0.8604,
+      "exact_rule_rate": 0.7917,
+      "structural_similarity": 0.9184,
+      "lexicon": 21.4
+     },
+     {
+      "round": 6,
+      "reviewed": 24,
+      "clause_f1": 0.8889,
+      "exact_rule_rate": 0.8333,
+      "structural_similarity": 0.9345,
+      "lexicon": 23.0
+     }
+    ],
+    "area_under_f1_curve": 0.6619,
+    "rounds_to_90pct_of_final": 4,
+    "drafts_needing_correction": 15.0,
+    "reviewed_total": 24
+   }
+  },
+  "confidence_pools_before_learning": {
+   "HIGH": {
+    "n": 2,
+    "exact_rate": 1.0
+   },
+   "LOW": {
+    "n": 34,
+    "exact_rate": 0.0
+   }
+  },
+  "confidence_pools_after_learning_test": {
+   "HIGH": {
+    "n": 11,
+    "exact_rate": 0.9091
+   },
+   "LOW": {
+    "n": 1,
+    "exact_rate": 0.0
+   }
+  },
+  "remaining_errors_after_learning": [
+   {
+    "id": "PV-T02",
+    "text": "The lobby in front of the lifts shall have a minimum width of 2 m.",
+    "conf_pool": "HIGH",
+    "predicted_params": [
+     "front_setback_m"
+    ]
+   },
+   {
+    "id": "PV-T10",
+    "text": "Every bedroom shall have an area of not less than 10 sq.m.",
+    "conf_pool": "LOW",
+    "predicted_params": []
+   }
+  ]
+ },
+ "datasets": {
+  "backend/app/evaluation/benchmarks/cad_extraction_benchmark.json": "901848c987ae4733",
+  "backend/app/evaluation/benchmarks/classification_example.json": "3dc2aa7bb84c58d9",
+  "backend/app/evaluation/benchmarks/compliance_ap_cases.json": "f0e460c8d9125087",
+  "backend/app/evaluation/benchmarks/compliance_end_to_end_cases.json": "3427ca1e7c6a460a",
+  "backend/app/evaluation/benchmarks/compliance_unit_cases.json": "43ab6f809deff809",
+  "backend/app/evaluation/benchmarks/rag_retrieval_queries.json": "1c8373865ebf6b65",
+  "backend/app/evaluation/benchmarks/rase_extraction_reference.json": "693f68407281b085",
+  "backend/app/evaluation/benchmarks/rase_phrasing_variants.json": "fba6520171ae5b89",
+  "sample-data/sample_compliant_residence.dxf": "c3d35908c36bc254",
+  "sample-data/sample_noncompliant_residence.dxf": "48eb584a557aea99",
+  "sample-data/sample_unitless_plan.dxf": "e43d49c9d93ef583"
+ },
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
+  "machine": "x86_64",
+  "cpu_count": 2,
+  "packages": {
+   "fastapi": "0.168.3",
+   "sqlalchemy": "2.0.59",
+   "ezdxf": "1.4.5",
+   "networkx": "3.7",
+   "scipy": "1.18.1",
+   "numpy": "2.5.5",
+   "scikit-learn": "1.10.0"
+  },
+  "seeds": {
+   "bootstrap": 7,
+   "bootstrap_samples": 2000,
+   "e4": "0..19"
   }
  }
 }
